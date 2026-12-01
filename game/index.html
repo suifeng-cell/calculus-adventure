@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0d1030" />
+    <meta name="description" content="微积分冒险：公式之境 —— 用冒险的方式掌握高数基础公式" />
+    <title>微积分冒险：公式之境</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 100%; height: 100%;
+        background: #0d1030;
+        overflow: hidden;
+        -webkit-tap-highlight-color: transparent;
+        font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif;
+      }
+      #game-root { width: 100%; height: 100%; }
+      #boot-hint {
+        position: fixed; inset: 0; display: flex;
+        align-items: center; justify-content: center;
+        color: #9aa6d6; font-size: 15px; letter-spacing: 1px;
+      }
+      canvas { display: block; touch-action: none; }
+    </style>
+  </head>
+  <body>
+    <div id="game-root"></div>
+    <div id="boot-hint">正在加载……</div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

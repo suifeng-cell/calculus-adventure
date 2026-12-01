@@ -1,0 +1,16 @@
+# 依赖与构建产物
+node_modules/
+dist/
+.vite/
+
+# 本机缓存与安装包（体积大，不纳入版本管理）
+.npm-cache/
+.installers/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+*.local
+
+# 临时验证产物
+qr.png

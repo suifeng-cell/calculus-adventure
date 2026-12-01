@@ -1,0 +1,19 @@
+{
+  "name": "calculus-adventure",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "微积分冒险：公式之境 —— 高数知识点冒险小游戏（环境验证用最小骨架）",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "phaser": "3.90.0"
+  },
+  "devDependencies": {
+    "qrcode": "^1.5.4",
+    "vite": "^8.4.0"
+  }
+}
