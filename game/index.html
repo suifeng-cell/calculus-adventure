@@ -7,8 +7,46 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
     <meta name="theme-color" content="#0d1030" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="description" content="微积分冒险：公式之境 —— 用冒险的方式掌握高数基础公式" />
     <title>微积分冒险：公式之境</title>
+    <script>
+      // 横屏锁定：只有「触屏设备 + 竖屏」才提示转屏；电脑上无论窗口多窄都正常显示
+      (function () {
+        var root = document.documentElement;
+        var touchSeen = false;
+        // 只有「真手机」才拦：触屏 + 屏幕短边 ≤ 600（触摸屏笔记本、平板短边都 ≥ 700，不受影响）
+        function isPhone() {
+          var touch =
+            touchSeen ||
+            navigator.maxTouchPoints > 0 ||
+            'ontouchstart' in window ||
+            window.matchMedia('(pointer: coarse)').matches;
+          if (!touch) return false;
+          var shortest = Math.min(window.screen.width, window.screen.height);
+          return shortest > 0 && shortest <= 600;
+        }
+        function sync() {
+          root.classList.toggle('has-touch', isPhone());
+          root.classList.toggle('portrait', window.innerHeight > window.innerWidth);
+        }
+        sync();
+        window.addEventListener('resize', sync);
+        window.addEventListener('orientationchange', function () {
+          setTimeout(sync, 300);
+        });
+        window.addEventListener(
+          'touchstart',
+          function () {
+            touchSeen = true;
+            sync();
+          },
+          { once: true, passive: true }
+        );
+      })();
+    </script>
     <style>
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body {
@@ -17,6 +55,7 @@
         overflow: hidden;
         -webkit-tap-highlight-color: transparent;
         font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif;
+        overscroll-behavior: none;
       }
       #game-root { width: 100%; height: 100%; }
       #boot-hint {
@@ -25,11 +64,48 @@
         color: #9aa6d6; font-size: 15px; letter-spacing: 1px;
       }
       canvas { display: block; touch-action: none; }
+
+      /* ── 转屏提示（默认不显示，只在触屏竖屏时盖住游戏） ── */
+      #rotate-hint { display: none; }
+      html.has-touch.portrait #rotate-hint {
+        position: fixed; inset: 0;
+        z-index: 10;
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        gap: 22px; padding: 32px; text-align: center;
+        background: radial-gradient(circle at 50% 35%, #1a2050 0%, #0d1030 70%);
+      }
+      html.has-touch.portrait #rotate-hint .phone {
+        width: 62px; height: 104px;
+        border: 3px solid #5b8cff;
+        border-radius: 12px;
+        position: relative;
+        animation: tilt 1.8s ease-in-out infinite;
+      }
+      html.has-touch.portrait #rotate-hint .phone::after {
+        content: '';
+        position: absolute; left: 50%; bottom: 7px;
+        width: 18px; height: 3px; border-radius: 2px;
+        background: #5b8cff; transform: translateX(-50%);
+      }
+      html.has-touch.portrait #rotate-hint .title { font-size: 20px; color: #eaf0ff; letter-spacing: 1px; }
+      html.has-touch.portrait #rotate-hint .desc { font-size: 14px; line-height: 1.7; color: #8892bf; max-width: 260px; }
+      @keyframes tilt {
+        0%, 30%   { transform: rotate(0deg); }
+        60%, 100% { transform: rotate(-90deg); }
+      }
     </style>
   </head>
   <body>
     <div id="game-root"></div>
     <div id="boot-hint">正在加载……</div>
+
+    <div id="rotate-hint">
+      <div class="phone"></div>
+      <div class="title">请把手机横过来</div>
+      <div class="desc">这个游戏是横屏的<br />转动手机，冒险立刻开始</div>
+    </div>
+
     <script type="module" src="./src/main.js"></script>
   </body>
 </html>
