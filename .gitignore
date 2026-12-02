@@ -6,6 +6,10 @@ dist/
 # 本机缓存与安装包（体积大，不纳入版本管理）
 .npm-cache/
 .installers/
+.pylibs/
+.pylibs-pkgs/
+.tmp/
+__pycache__/
 
 # 系统与编辑器
 .DS_Store

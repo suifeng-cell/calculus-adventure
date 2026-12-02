@@ -1,0 +1,174 @@
+import Phaser from 'phaser';
+import { COLORS, FONT, panel, makeButton, fitSize } from '../core/ui.js';
+import { GameState } from '../core/state.js';
+import { SKILL_LIST, skillDamage, skillHeal } from '../data/skills.js';
+import { TOPIC_LABELS, TOTAL_QUESTIONS } from '../data/questionBank.js';
+import { sfx } from '../core/audio.js';
+
+export default class PanelScene extends Phaser.Scene {
+  constructor() {
+    super('Panel');
+  }
+
+  init(data) {
+    this.mode = (data && data.mode) || 'skills';
+    const from = (data && data.from) || 'Map';
+    this.from = Array.isArray(from) ? from : [from];
+  }
+
+  create() {
+    this.build();
+    this.scale.on('resize', this.build, this);
+    this.events.once('shutdown', () => this.scale.off('resize', this.build, this));
+    this.input.keyboard?.on('keydown-ESC', () => this.close());
+  }
+
+  close() {
+    sfx.ui();
+    const from = this.from.slice();
+    this.scene.stop();
+    for (const key of from) {
+      if (this.scene.manager.getScene(key)) this.scene.resume(key);
+    }
+  }
+
+  build() {
+    this.children.removeAll(true);
+    const W = this.scale.width;
+    const H = this.scale.height;
+
+    const veil = this.add.rectangle(0, 0, W, H, 0x05070f, 0.82).setOrigin(0).setInteractive();
+    veil.on('pointerdown', () => {});
+
+    const w = Math.min(680, W - 24);
+    const h = Math.min(560, H - 28);
+    const x = (W - w) / 2;
+    const y = (H - h) / 2;
+    panel(this, x, y, w, h, { fill: COLORS.panel, border: COLORS.border });
+
+    const title = this.mode === 'skills' ? '技能' : '背包 · 战绩';
+    this.add
+      .text(x + 20, y + 16, title, {
+        fontFamily: FONT,
+        fontSize: `${fitSize(this, 20, 15, 22)}px`,
+        color: COLORS.text,
+        fontStyle: 'bold',
+      })
+      .setOrigin(0, 0);
+
+    if (this.mode === 'skills') this.buildSkills(x, y, w, h);
+    else this.buildBag(x, y, w, h);
+
+    makeButton(this, {
+      x: x + w - 52,
+      y: y + 34,
+      w: 72,
+      h: 32,
+      label: '关闭',
+      fontSize: 13,
+      onClick: () => this.close(),
+    });
+  }
+
+  buildSkills(x, y, w, h) {
+    const d = GameState.data;
+    const rowH = Math.min(112, (h - 90) / 3);
+    SKILL_LIST.forEach((skill, i) => {
+      const ry = y + 62 + i * rowH;
+      const unlocked = !!d.skills[skill.id];
+      const g = this.add.graphics();
+      g.fillStyle(unlocked ? 0x232a52 : 0x171b30, 1);
+      g.fillRect(x + 16, ry, w - 32, rowH - 10);
+      g.lineStyle(2, unlocked ? skill.color : COLORS.borderSoft, 1);
+      g.strokeRect(x + 17, ry + 1, w - 34, rowH - 12);
+
+      this.add
+        .text(x + 32, ry + 10, skill.name, {
+          fontFamily: FONT,
+          fontSize: `${fitSize(this, 17, 13, 18)}px`,
+          color: unlocked ? skill.colorHex : COLORS.textFaint,
+          fontStyle: 'bold',
+        })
+        .setOrigin(0, 0);
+
+      const topics = skill.topics.map((t) => TOPIC_LABELS[t] || t).join(' / ');
+      const stat = unlocked
+        ? `伤害 ${skillDamage(skill, d.level)}${skill.heal ? `　治疗 ${skillHeal(skill, d.level)}` : ''}`
+        : `Lv.${skill.unlockLevel} 解锁`;
+
+      this.add
+        .text(x + 130, ry + 12, stat, {
+          fontFamily: FONT,
+          fontSize: '12px',
+          color: unlocked ? COLORS.goldText : COLORS.textFaint,
+        })
+        .setOrigin(0, 0);
+
+      this.add
+        .text(x + 32, ry + 36, `题库：${topics}`, {
+          fontFamily: FONT,
+          fontSize: '12px',
+          color: COLORS.textDim,
+        })
+        .setOrigin(0, 0);
+
+      this.add
+        .text(x + 32, ry + 56, skill.desc, {
+          fontFamily: FONT,
+          fontSize: `${fitSize(this, 12, 10, 13)}px`,
+          color: COLORS.textDim,
+          lineSpacing: 3,
+          wordWrap: { width: w - 80 },
+        })
+        .setOrigin(0, 0);
+    });
+  }
+
+  buildBag(x, y, w, h) {
+    const d = GameState.data;
+    const s = d.stats;
+    const rows = [
+      ['公式残页', `${d.fragments} 张`, '每击败一只怪物获得 1 张，记录你走过的战斗'],
+      ['金币', `${d.gold}`, '村子里的老学者会在任务后给你赏金'],
+      ['等级 / 经验', `Lv.${d.level}　${d.xp}/${GameState.xpToNext()}`, '升级会提升生命上限与技能伤害'],
+      ['击败怪物', `${s.kills} 只`, `森林战果 ${d.quest.forestKills} 只`],
+      ['答题正确率', `${GameState.accuracy()}%（${s.correct} 对 / ${s.wrong} 错）`, `最高连击 ${s.bestStreak}`],
+      ['已解锁区域', Object.entries(d.unlocked).filter(([, v]) => v).map(([k]) => ({ village: '初始村庄', forest: '导数森林', ruins: '积分遗迹' }[k])).join('、'), '在森林击败 4 只怪物可开启积分遗迹'],
+      ['题库规模', `${TOTAL_QUESTIONS} 道（固定）`, '全部通过 sympy 符号核验，运行时不生成新题'],
+    ];
+
+    const rowH = Math.min(58, (h - 80) / rows.length);
+    const startY = y + 62;
+    rows.forEach((r, i) => {
+      const ry = startY + i * rowH;
+      if (i % 2 === 0) {
+        const g = this.add.graphics();
+        g.fillStyle(0x232a52, 0.5);
+        g.fillRect(x + 16, ry, w - 32, rowH - 6);
+      }
+      this.add
+        .text(x + 28, ry + 6, r[0], {
+          fontFamily: FONT,
+          fontSize: `${fitSize(this, 13, 11, 14)}px`,
+          color: COLORS.textDim,
+        })
+        .setOrigin(0, 0);
+      this.add
+        .text(x + 150, ry + 4, String(r[1]), {
+          fontFamily: FONT,
+          fontSize: `${fitSize(this, 14, 11, 15)}px`,
+          color: COLORS.text,
+          fontStyle: 'bold',
+        })
+        .setOrigin(0, 0);
+      this.add
+        .text(x + 28, ry + 26, r[2], {
+          fontFamily: FONT,
+          fontSize: '11px',
+          color: COLORS.textFaint,
+          wordWrap: { width: w - 56 },
+        })
+        .setOrigin(0, 0);
+    });
+  }
+}
