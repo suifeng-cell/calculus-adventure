@@ -84,6 +84,25 @@ export default class MenuScene extends Phaser.Scene {
       { label: '关于数学核查', enabled: true, onClick: () => this.showAbout() },
     ];
 
+    // 仅开发模式：方便试玩时直接看到后期内容，生产构建里会被整体剔除
+    if (import.meta.env.DEV) {
+      items.push({
+        label: '试玩辅助 · 解锁全部内容',
+        enabled: true,
+        fill: 0x3a2b52,
+        border: 0x8a77c4,
+        textColor: '#c9b8f0',
+        onClick: () => {
+          import('../core/devtools.js').then((m) => {
+            m.applyDevUnlock(3);
+            sfx.confirm();
+            this.scale.off('resize', this.buildLayout, this);
+            this.scene.start('Map', { areaId: 'village' });
+          });
+        },
+      });
+    }
+
     items.forEach((it, i) => {
       makeButton(this, {
         x: W / 2,
@@ -93,6 +112,9 @@ export default class MenuScene extends Phaser.Scene {
         label: it.label,
         fontSize: fitSize(this, 19, 14, 20),
         enabled: it.enabled,
+        fill: it.fill,
+        border: it.border,
+        textColor: it.textColor,
         onClick: it.onClick,
       });
     });

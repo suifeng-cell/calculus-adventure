@@ -30,6 +30,26 @@ export default class BattleScene extends Phaser.Scene {
       this.scale.off('resize', this.rerender, this);
     });
     this.cameras.main.fadeIn(220, 0, 0, 0);
+
+    // 键盘答题：A/B/C/D 或 1/2/3/4 选选项，空格/回车继续
+    const kb = this.input.keyboard;
+    if (kb) {
+      ['A', 'B', 'C', 'D'].forEach((key, i) => {
+        kb.on(`keydown-${key}`, () => {
+          if (this.quizOpen && !this.answered && !this.over) this.answer(i);
+        });
+      });
+      ['ONE', 'TWO', 'THREE', 'FOUR'].forEach((key, i) => {
+        kb.on(`keydown-${key}`, () => {
+          if (this.quizOpen && !this.answered && !this.over) this.answer(i);
+        });
+      });
+      const advance = () => {
+        if (this.answered && this.quizOpen) this.closeQuiz();
+      };
+      kb.on('keydown-SPACE', advance);
+      kb.on('keydown-ENTER', advance);
+    }
   }
 
   rerender() {
