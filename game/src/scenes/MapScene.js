@@ -325,6 +325,22 @@ export default class MapScene extends Phaser.Scene {
     if (this.portalCooldown > 0) this.portalCooldown -= delta;
     if (this.talkCooldown > 0) this.talkCooldown -= delta;
 
+    // 黑屏兜底：相机淡入淡出卡住时（alpha 接近 1 且长时间不动），强制清掉特效
+    {
+      const cam = this.cameras.main;
+      const fe = cam.fadeEffect;
+      if (fe && fe.isRunning && fe.alpha > 0.9) {
+        this.fadeStuckMs = (this.fadeStuckMs || 0) + delta;
+        if (this.fadeStuckMs > 1500) {
+          console.warn('[Map] 相机淡入淡出卡住，已重置特效');
+          cam.resetFX();
+          cam.setAlpha(1);
+          this.fadeStuckMs = 0;
+        }
+      } else {
+        this.fadeStuckMs = 0;
+      }
+    }
     // 看门狗：任何意外让 busy 卡住（对话/开箱/传送被打断），
     // 超过 6 秒且没有对话、没有暂停面板，就强制解锁，避免整个地图动不了。
     if (this.busy && !this.dialogue) {
@@ -616,10 +632,10 @@ export default class MapScene extends Phaser.Scene {
     }
     this.busy = true;
     sfx.confirm();
-    this.cameras.main.fadeOut(180, 0, 0, 0);
-    this.cameras.main.once('camerafadeoutcomplete', () => {
-      this.switchArea(p.to);
-    });
+    // 故意不用 fadeOut / fadeIn：淡出回调（camerafadeoutcomplete）一旦丢失，
+    // 相机就永久停在全黑，表现为「黑屏且动不了」。改用一次短闪 + 定时切换。
+    this.cameras.main.flash(140, 18, 26, 54);
+    this.time.delayedCall(150, () => this.switchArea(p.to));
   }
 
   /**
@@ -630,6 +646,9 @@ export default class MapScene extends Phaser.Scene {
    * （人物走不动、宝箱点不开）。这里只重建世界与实体，场景实例本身不动。
    */
   switchArea(to) {
+    // 清掉残留的淡入/淡出特效，否则会有黑幕叠在画面上（黑屏就死在这）
+    this.cameras.main.resetFX();
+    this.cameras.main.setAlpha(1);
     this.areaId = to;
     GameState.data.area = to;
     GameState.save();
@@ -652,7 +671,7 @@ export default class MapScene extends Phaser.Scene {
     this.setupCamera();
     this.applyZoom();
 
-    this.cameras.main.fadeIn(200, 0, 0, 0);
+    this.cameras.main.flash(160, 18, 26, 54);
     this.busy = false;
 
     this.scene.get('Hud')?.refresh?.();

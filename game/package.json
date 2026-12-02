@@ -1,7 +1,7 @@
 {
   "name": "calculus-adventure",
   "private": true,
-  "version": "3.3.0",
+  "version": "3.3.1",
   "type": "module",
   "description": "微积分冒险：公式之境 —— 高数知识点冒险小游戏",
   "scripts": {
