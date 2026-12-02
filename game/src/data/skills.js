@@ -1,6 +1,12 @@
 /**
- * 技能定义。三个技能分别绑定不同知识点的题库池。
- * damage / heal 都随玩家等级成长，见 BattleScene。
+ * 技能定义。
+ *
+ * 设计原则（v1.0 起）：
+ * - 所有技能共用同一个题库池，题目随机，**不再按题型区分技能**
+ * - 技能之间靠「效果」区分：伤害 / 高伤但需冷却 / 治疗
+ * - 冷却按「回合」计，一回合 = 答一题，冷却中的技能不能选
+ *
+ * 这样三个技能都会被用到，而不是只点伤害最高的那个。
  */
 export const SKILLS = {
   power: {
@@ -9,12 +15,12 @@ export const SKILLS = {
     glyph: '⌁',
     color: 0x6fa8ff,
     colorHex: '#9dc4ff',
-    topics: ['power', 'exp', 'log'],
     damage: 16,
     heal: 0,
+    cooldown: 0,
     unlockLevel: 1,
-    tagline: '把指数劈下来',
-    desc: '针对幂、指、对数三类求导公式。命中后对敌人造成物理伤害，等级越高劈得越狠。',
+    tagline: '稳定输出，无冷却',
+    desc: '最基础的攻击。伤害中等但没有冷却，任何时候都能用，是稳定输出的地基。',
     flavor: '刀锋所过之处，次数列队下落。',
   },
   trig: {
@@ -23,12 +29,12 @@ export const SKILLS = {
     glyph: '◭',
     color: 0xd97a4f,
     colorHex: '#f0a37a',
-    topics: ['trig'],
-    damage: 26,
+    damage: 32,
     heal: 0,
+    cooldown: 2,
     unlockLevel: 2,
-    tagline: '三倍角冲击',
-    desc: '针对三角函数求导。伤害最高，但三角公式的符号最容易记错，答错会被反噬。',
+    tagline: '高伤，两回合冷却',
+    desc: '伤害最高的技能，但用完后要冷却 2 回合。适合在血线安全时压血，或在关键时刻收尾。',
     flavor: '正弦与余弦在震荡中互相抵消。',
   },
   integral: {
@@ -37,24 +43,24 @@ export const SKILLS = {
     glyph: '∫',
     color: 0x64c17a,
     colorHex: '#8fe0a3',
-    topics: ['integral', 'defint'],
     damage: 9,
-    heal: 24,
+    heal: 28,
+    cooldown: 2,
     unlockLevel: 3,
-    tagline: '把面积化为生命',
-    desc: '针对不定积分与定积分。一边吸取面积之力回复自身，一边造成少量伤害。',
+    tagline: '治疗，两回合冷却',
+    desc: '一边回复自身生命、一边造成少量伤害。冷却 2 回合，是答错被打残后的救命手段。',
     flavor: '无穷小的累加，终将覆盖整片伤口。',
   },
 };
 
 export const SKILL_LIST = [SKILLS.power, SKILLS.trig, SKILLS.integral];
 
-/** 玩家等级下的实际伤害 */
+/** 玩家等级下的实际伤害（不含永久强化） */
 export function skillDamage(skill, level) {
   return Math.round(skill.damage + (level - 1) * 3);
 }
 
-/** 玩家等级下的实际治疗量 */
+/** 玩家等级下的实际治疗量（不含永久强化） */
 export function skillHeal(skill, level) {
   return Math.round(skill.heal + (level - 1) * 4);
 }

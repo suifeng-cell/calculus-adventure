@@ -10,7 +10,7 @@ export const SKILL_ORDER = ['power', 'trig', 'integral'];
 
 function defaults() {
   return {
-    version: 1,
+    version: 2,
     level: 1,
     xp: 0,
     hp: 100,
@@ -21,8 +21,11 @@ function defaults() {
     unlocked: { village: true, forest: true, ruins: false },
     skills: { power: true, trig: false, integral: false },
     quest: { talkedScholar: false, forestKills: 0, scholarReward: false, metTraveler: false },
-    stats: { kills: 0, battles: 0, correct: 0, wrong: 0, streak: 0, bestStreak: 0 },
+    stats: { kills: 0, battles: 0, correct: 0, wrong: 0, streak: 0, bestStreak: 0, answered: 0 },
     flags: { forestBossDefeated: false, ruinsBossDefeated: false, cleared: false },
+    // 商店系统（v1.0）
+    inventory: { potion: 0, charm: 0 },
+    upgrades: { dmg: 0, maxHp: 0 },
     totalPlayMs: 0,
   };
 }
@@ -64,6 +67,8 @@ export const GameState = {
         quest: { ...base.quest, ...(parsed.quest || {}) },
         stats: { ...base.stats, ...(parsed.stats || {}) },
         flags: { ...base.flags, ...(parsed.flags || {}) },
+        inventory: { ...base.inventory, ...(parsed.inventory || {}) },
+        upgrades: { ...base.upgrades, ...(parsed.upgrades || {}) },
       };
       this.clamp();
       return true;
@@ -155,6 +160,59 @@ export const GameState = {
   // ── 奖励 ──
   addGold(n) {
     this.data.gold += Math.max(0, Math.round(n));
+  },
+
+  // ── 商店 / 强化（v1.0） ──
+
+  /** 永久强化的伤害加成 */
+  damageBonus() {
+    return (this.data.upgrades?.dmg || 0) * 3;
+  },
+
+  /** 永久强化的治疗加成 */
+  healBonus() {
+    return (this.data.upgrades?.dmg || 0) * 3;
+  },
+
+  addItem(id, n = 1) {
+    const inv = this.data.inventory || (this.data.inventory = { potion: 0, charm: 0 });
+    inv[id] = (inv[id] || 0) + n;
+  },
+
+  itemCount(id) {
+    return this.data.inventory?.[id] || 0;
+  },
+
+  /** 消耗一个道具，成功返回 true */
+  useItem(id) {
+    const inv = this.data.inventory;
+    if (!inv || !inv[id] || inv[id] <= 0) return false;
+    inv[id] -= 1;
+    return true;
+  },
+
+  spendGold(n) {
+    if (this.data.gold < n) return false;
+    this.data.gold -= n;
+    return true;
+  },
+
+  spendFragments(n) {
+    if (this.data.fragments < n) return false;
+    this.data.fragments -= n;
+    return true;
+  },
+
+  /** 生命上限强化：+15 上限并补满这部分 */
+  upgradeMaxHp() {
+    this.data.upgrades.maxHp += 1;
+    this.data.maxHp += 15;
+    this.data.hp += 15;
+  },
+
+  /** 技能精研：伤害与治疗 +3（每级） */
+  upgradeDamage() {
+    this.data.upgrades.dmg += 1;
   },
 
   recordAnswer(correct) {

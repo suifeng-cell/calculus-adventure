@@ -128,12 +128,29 @@ export default class PanelScene extends Phaser.Scene {
     const d = GameState.data;
     const s = d.stats;
     const rows = [
-      ['公式残页', `${d.fragments} 张`, '每击败一只怪物获得 1 张，记录你走过的战斗'],
-      ['金币', `${d.gold}`, '村子里的老学者会在任务后给你赏金'],
+      ['金币', `${d.gold}`, '在行商处买消耗品与生命强化'],
+      ['公式残页', `${d.fragments} 张`, '在行商处兑换「技能精研」，永久提升伤害与治疗'],
       ['等级 / 经验', `Lv.${d.level}　${d.xp}/${GameState.xpToNext()}`, '升级会提升生命上限与技能伤害'],
+      [
+        '随身道具',
+        `药水 ${GameState.itemCount('potion')}　复活符 ${GameState.itemCount('charm')}`,
+        '药水战斗中随时可用；复活符被击败时自动生效',
+      ],
+      [
+        '永久强化',
+        `生命 +${d.upgrades.maxHp * 15}　技能 +${d.upgrades.dmg * 3}`,
+        `已强化 生命 ${d.upgrades.maxHp}/5 次，技能 ${d.upgrades.dmg}/5 次`,
+      ],
       ['击败怪物', `${s.kills} 只`, `森林战果 ${d.quest.forestKills} 只`],
       ['答题正确率', `${GameState.accuracy()}%（${s.correct} 对 / ${s.wrong} 错）`, `最高连击 ${s.bestStreak}`],
-      ['已解锁区域', Object.entries(d.unlocked).filter(([, v]) => v).map(([k]) => ({ village: '初始村庄', forest: '导数森林', ruins: '积分遗迹' }[k])).join('、'), '在森林击败 4 只怪物可开启积分遗迹'],
+      [
+        '已解锁区域',
+        Object.entries(d.unlocked)
+          .filter(([, v]) => v)
+          .map(([k]) => ({ village: '初始村庄', forest: '导数森林', ruins: '积分遗迹' }[k]))
+          .join('、'),
+        '在森林击败 4 只怪物可开启积分遗迹',
+      ],
       ['题库规模', `${TOTAL_QUESTIONS} 道（固定）`, '全部通过 sympy 符号核验，运行时不生成新题'],
     ];
 

@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
 import { MONSTERS } from '../data/monsters.js';
 import { SKILLS, SKILL_LIST, skillDamage, skillHeal } from '../data/skills.js';
-import { drawQuestion, TOPIC_LABELS } from '../data/questionBank.js';
+import { drawQuestion, TOPIC_LABELS, ALL_TOPICS } from '../data/questionBank.js';
 import { GameState } from '../core/state.js';
 import { COLORS, FONT, MATH_FONT, panel, makeButton, makeBar, toast, textStyle, fitSize } from '../core/ui.js';
+import { createQuizOverlay } from '../ui/QuizOverlay.js';
 import { sfx } from '../core/audio.js';
 
 export default class BattleScene extends Phaser.Scene {
@@ -17,10 +18,13 @@ export default class BattleScene extends Phaser.Scene {
     this.monster = { def: this.def, hp: this.def.hp, maxHp: this.def.hp };
     this.quizOpen = false;
     this.answered = null;
+    this.answerResult = null;
     this.currentQuestion = null;
     this.busy = false;
     this.over = false;
     this.logs = [];
+    this.quizOverlay = null;
+    this.cooldowns = { power: 0, trig: 0, integral: 0 };
 
     // 这三项必须每场重置！Scene 实例会被复用，
     // 上一场胜利后 resultShown 若残留为 true，本场击杀时 victory() 会直接返回，
@@ -30,33 +34,15 @@ export default class BattleScene extends Phaser.Scene {
     this.lastResult = null;
   }
 
+
   create() {
     this.buildBase();
     this.scale.on('resize', this.rerender, this);
     this.events.once('shutdown', () => {
       this.scale.off('resize', this.rerender, this);
+      this.destroyQuiz();
     });
     this.cameras.main.fadeIn(220, 0, 0, 0);
-
-    // 键盘答题：A/B/C/D 或 1/2/3/4 选选项，空格/回车继续
-    const kb = this.input.keyboard;
-    if (kb) {
-      ['A', 'B', 'C', 'D'].forEach((key, i) => {
-        kb.on(`keydown-${key}`, () => {
-          if (this.quizOpen && !this.answered && !this.over) this.answer(i);
-        });
-      });
-      ['ONE', 'TWO', 'THREE', 'FOUR'].forEach((key, i) => {
-        kb.on(`keydown-${key}`, () => {
-          if (this.quizOpen && !this.answered && !this.over) this.answer(i);
-        });
-      });
-      const advance = () => {
-        if (this.answered && this.quizOpen) this.closeQuiz();
-      };
-      kb.on('keydown-SPACE', advance);
-      kb.on('keydown-ENTER', advance);
-    }
   }
 
   rerender() {
@@ -67,19 +53,22 @@ export default class BattleScene extends Phaser.Scene {
       return;
     }
     this.buildBase();
-    if (this.quizOpen && this.currentQuestion) {
-      this.buildQuiz(this.currentQuestion, this.answered);
+    // 答题面板是 DOM 层，尺寸自适应由 CSS 负责，这里不用重建
+  }
+
+  destroyQuiz() {
+    if (this.quizOverlay) {
+      this.quizOverlay.destroy();
+      this.quizOverlay = null;
     }
+    this.quizOpen = false;
   }
 
   // ─────────────────────────── 基础界面 ───────────────────────────
 
   buildBase() {
     if (this.root) this.root.destroy(true);
-    if (this.quizRoot) {
-      this.quizRoot.destroy(true);
-      this.quizRoot = null;
-    }
+    this.destroyQuiz();
     this.skillButtons = [];
 
     const W = this.scale.width;
@@ -244,7 +233,63 @@ export default class BattleScene extends Phaser.Scene {
         .setOrigin(0.5)
     );
 
+    // 左下角：回复药水（商店购买）。放在技能行**上方**，
+    // 否则竖屏时技能行从 x=12 起，会被药水按钮压住导致点不到。
+    const potionW = Math.min(96, W * 0.24);
+    this.potionBtn = makeButton(this, {
+      x: 12 + potionW / 2,
+      y: btnY - btnH / 2 - 26,
+      w: potionW,
+      h: Math.min(44, btnH),
+      label: `药水 ×${GameState.itemCount('potion')}`,
+      fontSize: fitSize(this, 13, 10, 14),
+      fill: 0x24462f,
+      border: COLORS.good,
+      textColor: COLORS.goodText,
+      enabled: GameState.itemCount('potion') > 0,
+      onClick: () => this.usePotion(),
+    });
+    c.add(this.potionBtn.container);
+
     this.setSkillEnabled(true);
+    this.updateSkillLabels();
+  }
+
+  usePotion() {
+    if (this.over) return;
+    const d = GameState.data;
+    if (d.hp >= d.maxHp) {
+      toast(this, '生命已经满了', { size: 14, color: COLORS.textDim });
+      return;
+    }
+    if (!GameState.useItem('potion')) {
+      toast(this, '没有药水了，去行商那里买', { size: 14, color: COLORS.badText });
+      return;
+    }
+    GameState.heal(40);
+    GameState.save();
+    sfx.heal();
+    this.refreshPlayerBar();
+    this.potionBtn.setText(`药水 ×${GameState.itemCount('potion')}`);
+    this.potionBtn.setEnabled(GameState.itemCount('potion') > 0);
+    const t = this.add
+      .text(90, this.scale.height * 0.32, '+40', {
+        fontFamily: FONT,
+        fontSize: '20px',
+        color: COLORS.goodText,
+        fontStyle: 'bold',
+      })
+      .setOrigin(0.5)
+      .setDepth(60);
+    this.tweens.add({ targets: t, y: t.y - 30, alpha: 0, duration: 700, onComplete: () => t.destroy() });
+  }
+
+  refreshPlayerBar() {
+    const d = GameState.data;
+    if (!this.playerBar) return;
+    this.playerBar.setRatio(d.hp / d.maxHp);
+    this.playerBar.setText(`${d.hp}/${d.maxHp}`);
+    this.playerBar.setColor(d.hp / d.maxHp < 0.3 ? COLORS.bad : COLORS.good);
   }
 
   setSkillEnabled(v) {
@@ -259,163 +304,98 @@ export default class BattleScene extends Phaser.Scene {
       toast(this, `需要 Lv.${skill.unlockLevel} 解锁`, { size: 15, color: COLORS.badText });
       return;
     }
+    const cd = this.cooldowns[skill.id] || 0;
+    if (cd > 0) {
+      toast(this, `${skill.name} 还要冷却 ${cd} 回合`, { size: 14, color: COLORS.badText });
+      return;
+    }
     this.busy = true;
     this.activeSkill = skill;
 
-    // 抽题：来自该技能绑定的知识点池
-    const q = drawQuestion(skill.topics, GameState.data.level);
+    // 所有技能共用同一题库，题目随机；技能之间靠「效果」区分，不再绑定题型
+    const q = drawQuestion(ALL_TOPICS, GameState.data.level);
     this.currentQuestion = q;
+    this.answerResult = null;
     this.answered = null;
     this.quizOpen = true;
-    this.buildQuiz(q, null);
+    this.mountQuiz();
   }
 
-  buildQuiz(q, answered) {
-    if (this.quizRoot) {
-      this.quizRoot.destroy(true);
-      this.quizRoot = null;
-    }
-    const W = this.scale.width;
-    const H = this.scale.height;
-    const c = this.add.container(0, 0).setDepth(50);
-    this.quizRoot = c;
-
-    const veil = this.add.rectangle(0, 0, W, H, 0x05070f, 0.82).setOrigin(0).setInteractive();
-    c.add(veil);
-
-    const w = Math.min(660, W - 20);
-    const h = Math.min(H - 20, answered ? 470 : 420);
-    const x = (W - w) / 2;
-    const y = (H - h) / 2;
-    c.add(panel(this, x, y, w, h, { fill: COLORS.panel, border: COLORS.border }));
-
-    // 头部：技能 + 知识点
-    const topicName = TOPIC_LABELS[q.topic] || q.topic;
-    c.add(
-      this.add
-        .text(x + 16, y + 12, `${this.activeSkill.name}　·　${topicName}`, {
-          fontFamily: FONT,
-          fontSize: `${fitSize(this, 14, 11, 15)}px`,
-          color: this.activeSkill.colorHex,
-          fontStyle: 'bold',
-        })
-        .setOrigin(0, 0)
-    );
-    c.add(
-      this.add
-        .text(x + w - 16, y + 12, `难度 ${'★'.repeat(q.difficulty || 1)}`, {
-          fontFamily: FONT,
-          fontSize: '12px',
-          color: COLORS.textFaint,
-        })
-        .setOrigin(1, 0)
-    );
-
-    // 题目
-    const promptSize = fitSize(this, 26, 16, 28);
-    const prompt = this.add
-      .text(x + w / 2, y + 62, q.prompt, {
-        fontFamily: MATH_FONT,
-        fontSize: `${promptSize}px`,
-        color: COLORS.text,
-        align: 'center',
-        wordWrap: { width: w - 40 },
-      })
-      .setOrigin(0.5, 0);
-    c.add(prompt);
-
-    const optionsTop = y + 62 + Math.max(prompt.height, promptSize) + 22;
-
-    // 选项
-    const optW = w - 48;
-    const optH = Math.min(48, (h - (optionsTop - y) - 80) / 4 - 8);
-    q.options.forEach((opt, i) => {
-      const isCorrect = answered && i === q.answer;
-      const isChosenWrong = answered && answered.chosen === i && !answered.correct;
-      const btn = makeButton(this, {
-        x: x + w / 2,
-        y: optionsTop + i * (optH + 8) + optH / 2,
-        w: optW,
-        h: optH,
-        label: `${'ABCD'[i]}.　${opt}`,
-        fontSize: Math.min(fitSize(this, 17, 13, 18), Math.max(12, optH * 0.42)),
-        math: true,
-        fill: isCorrect ? 0x2c5a3a : isChosenWrong ? 0x5a2c2c : 0x232a52,
-        border: isCorrect ? COLORS.good : isChosenWrong ? COLORS.bad : COLORS.border,
-        textColor: isCorrect ? COLORS.goodText : isChosenWrong ? COLORS.badText : COLORS.text,
-        onClick: () => this.answer(i),
-        enabled: !answered,
-      });
-      c.add(btn.container);
-      if (answered) {
-        if (i === q.answer) btn.container.setAlpha(1);
-        else if (i === answered.chosen) btn.container.setAlpha(0.75);
-        else btn.container.setAlpha(0.45);
-      }
+  mountQuiz() {
+    this.quizOverlay = createQuizOverlay({
+      question: this.currentQuestion,
+      skillName: this.activeSkill.name,
+      skillColor: this.activeSkill.colorHex,
+      topicLabel: TOPIC_LABELS[this.currentQuestion.topic] || this.currentQuestion.topic,
+      onAnswer: (idx) => this.handleAnswer(idx),
+      onContinue: () => this.closeQuiz(),
     });
-
-    // 反馈区
-    if (answered) {
-      const fbY = optionsTop + 4 * (optH + 8) + 6;
-      const correct = answered.correct;
-      c.add(
-        this.add
-          .text(x + 20, fbY, correct ? '✔ 答对，技能命中！' : `✘ 答错，正确答案是 ${'ABCD'[q.answer]}. ${q.options[q.answer]}`, {
-            fontFamily: FONT,
-            fontSize: `${fitSize(this, 15, 12, 16)}px`,
-            color: correct ? COLORS.goodText : COLORS.badText,
-            fontStyle: 'bold',
-            wordWrap: { width: w - 40 },
-          })
-          .setOrigin(0, 0)
-      );
-      c.add(
-        this.add
-          .text(x + 20, fbY + 24, q.explanation, {
-            fontFamily: FONT,
-            fontSize: `${fitSize(this, 13, 10, 14)}px`,
-            color: COLORS.textDim,
-            lineSpacing: 5,
-            wordWrap: { width: w - 40 },
-          })
-          .setOrigin(0, 0)
-      );
-
-      const btn = makeButton(this, {
-        x: x + w - 70,
-        y: y + h - 30,
-        w: 116,
-        h: 38,
-        label: this.monster.hp <= 0 ? '结束战斗' : '继续',
-        fontSize: 14,
-        onClick: () => this.closeQuiz(),
-      });
-      c.add(btn.container);
-    }
   }
 
-  answer(index) {
-    if (this.answered) return;
+  handleAnswer(index) {
+    if (this.answerResult) return;
     const q = this.currentQuestion;
     const correct = index === q.answer;
-    this.answered = { correct, chosen: index };
+    this.answerResult = { correct, chosen: index };
+    this.answered = this.answerResult;
     GameState.recordAnswer(correct);
 
     if (correct) {
       sfx.correct();
-      this.buildQuiz(q, this.answered);
       this.applySkillHit();
     } else {
       sfx.wrong();
-      this.buildQuiz(q, this.answered);
       this.applyCounterAttack();
+    }
+
+    if (this.quizOverlay) {
+      this.quizOverlay.showFeedback(this.answerResult, this.monster.hp <= 0 || GameState.data.hp <= 0);
+    }
+  }
+
+  /** 每结束一回合，所有技能冷却 -1 */
+  tickCooldowns() {
+    for (const key of Object.keys(this.cooldowns)) {
+      if (this.cooldowns[key] > 0) this.cooldowns[key] -= 1;
+    }
+  }
+
+  closeQuiz() {
+    if (this.monster.hp <= 0) {
+      this.victory();
+      return;
+    }
+    if (GameState.data.hp <= 0) {
+      this.defeat();
+      return;
+    }
+    this.destroyQuiz();
+    this.answerResult = null;
+    this.answered = null;
+    this.currentQuestion = null;
+    this.busy = false;
+    // 本回合用掉的技能进入冷却，然后整体推进一回合
+    if (this.activeSkill && this.activeSkill.cooldown) {
+      this.cooldowns[this.activeSkill.id] = this.activeSkill.cooldown;
+    }
+    this.tickCooldowns();
+    this.setSkillEnabled(true);
+    this.updateSkillLabels();
+  }
+
+  updateSkillLabels() {
+    for (const item of this.skillButtons || []) {
+      const cd = this.cooldowns[item.skill.id] || 0;
+      if (!item.unlocked) continue;
+      item.btn.setText(cd > 0 ? `${item.skill.name}\n冷却 ${cd}` : item.skill.name);
+      item.btn.setEnabled(cd <= 0);
     }
   }
 
   applySkillHit() {
     const d = GameState.data;
     const skill = this.activeSkill;
-    const dmg = skillDamage(skill, d.level);
+    const dmg = skillDamage(skill, d.level) + GameState.damageBonus();
     this.monster.hp = Math.max(0, this.monster.hp - dmg);
 
     const W = this.scale.width;
@@ -442,7 +422,7 @@ export default class BattleScene extends Phaser.Scene {
     this.monsterBar.setRatio(this.monster.hp / this.monster.maxHp);
 
     if (skill.heal > 0) {
-      const heal = skillHeal(skill, d.level);
+      const heal = skillHeal(skill, d.level) + GameState.healBonus();
       GameState.heal(heal);
       this.playerBar.setRatio(d.hp / d.maxHp);
       this.playerBar.setText(`${d.hp}/${d.maxHp}`);
@@ -499,10 +479,7 @@ export default class BattleScene extends Phaser.Scene {
     }
     this.quizOpen = false;
     this.answered = null;
-    if (this.quizRoot) {
-      this.quizRoot.destroy(true);
-      this.quizRoot = null;
-    }
+    this.destroyQuiz();
     this.busy = false;
     this.setSkillEnabled(true);
     this.currentQuestion = null;
@@ -515,10 +492,7 @@ export default class BattleScene extends Phaser.Scene {
     if (this.resultShown && this.resultRoot) return;
     this.resultShown = true;
     this.quizOpen = false;
-    if (this.quizRoot) {
-      this.quizRoot.destroy(true);
-      this.quizRoot = null;
-    }
+    this.destroyQuiz();
     const d = GameState.data;
     const def = this.def;
 
@@ -569,11 +543,24 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   defeat() {
-    this.quizOpen = false;
-    if (this.quizRoot) {
-      this.quizRoot.destroy(true);
-      this.quizRoot = null;
+    this.destroyQuiz();
+
+    // 有复活符就先抵一次，半血站起来
+    if (GameState.itemCount('charm') > 0) {
+      GameState.useItem('charm');
+      GameState.data.hp = Math.max(1, Math.ceil(GameState.data.maxHp / 2));
+      GameState.save();
+      this.over = false;
+      this.refreshPlayerBar();
+      sfx.heal();
+      this.cameras.main.flash(260, 40, 90, 60);
+      toast(this, '复活符碎裂，你以半血站了起来', { size: 16, color: COLORS.goodText, duration: 1800 });
+      this.busy = false;
+      this.setSkillEnabled(true);
+      this.updateSkillLabels();
+      return;
     }
+
     sfx.defeat();
     GameState.save();
     this.scene.start('GameOver', { areaId: this.areaId });

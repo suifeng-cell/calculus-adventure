@@ -8,6 +8,7 @@ import HudScene from './scenes/HudScene.js';
 import BattleScene from './scenes/BattleScene.js';
 import PauseScene from './scenes/PauseScene.js';
 import PanelScene from './scenes/PanelScene.js';
+import ShopScene from './scenes/ShopScene.js';
 import GameOverScene from './scenes/GameOverScene.js';
 import EndingScene from './scenes/EndingScene.js';
 
@@ -39,6 +40,7 @@ const config = {
     BattleScene,
     PauseScene,
     PanelScene,
+    ShopScene,
     GameOverScene,
     EndingScene,
   ],
@@ -58,6 +60,14 @@ window.addEventListener('resize', () => {
 
 // 调试用：控制台可访问
 window.__GAME__ = game;
+
+// 仅开发模式暴露存档对象，方便本地调试与自动化测试；生产构建会被剔除
+if (import.meta.env.DEV) {
+  import('./core/state.js').then((m) => {
+    window.__STATE__ = m.GameState;
+    window.__DEV_UNLOCK__ = () => import('./core/devtools.js').then((d) => d.applyDevUnlock(3));
+  });
+}
 
 game.events.once('ready', () => {
   const hint = document.getElementById('boot-hint');

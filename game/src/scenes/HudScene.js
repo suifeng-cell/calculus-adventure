@@ -173,6 +173,7 @@ export default class HudScene extends Phaser.Scene {
     const btns = [
       { label: '技', action: () => this.openPanel('skills') },
       { label: '包', action: () => this.openPanel('bag') },
+      { label: '商', action: () => this.openShop() },
       { label: 'Ⅱ', action: () => this.openPause() },
     ];
     btns.forEach((b, i) => {
@@ -257,5 +258,14 @@ export default class HudScene extends Phaser.Scene {
     this.scene.pause('Map');
     this.scene.pause();
     this.scene.launch('Panel', { mode, from: ['Map', 'Hud'] });
+  }
+
+  openShop() {
+    if (!this.map || !this.map.scene.isActive()) return;
+    if (this.map.dialogue || this.map.busy) return;
+    sfx.ui();
+    this.scene.pause('Map');
+    this.scene.pause();
+    this.scene.launch('Shop', { from: ['Map', 'Hud'] });
   }
 }

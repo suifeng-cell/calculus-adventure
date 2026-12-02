@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { COLORS, FONT, panel, makeButton, fitSize } from '../core/ui.js';
 import { GameState } from '../core/state.js';
-import { sfx } from '../core/audio.js';
+import { sfx, isMuted, setMuted } from '../core/audio.js';
 
 export default class PauseScene extends Phaser.Scene {
   constructor() {
@@ -67,6 +67,14 @@ export default class PauseScene extends Phaser.Scene {
               color: ok ? COLORS.goodText : COLORS.badText,
             })
             .setOrigin(0.5, 1);
+        },
+      },
+      {
+        label: isMuted() ? '音效：关' : '音效：开',
+        onClick: () => {
+          setMuted(!isMuted());
+          sfx.ui();
+          this.build();
         },
       },
       { label: '返回标题', onClick: () => this.goTitle() },

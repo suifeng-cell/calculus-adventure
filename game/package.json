@@ -1,7 +1,7 @@
-{
+﻿{
   "name": "calculus-adventure",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "微积分冒险：公式之境 —— 高数知识点冒险小游戏",
   "scripts": {
@@ -12,6 +12,7 @@
     "verify:math": "python tools/verify-math.py"
   },
   "dependencies": {
+    "katex": "^0.19.1",
     "phaser": "3.90.0"
   },
   "devDependencies": {

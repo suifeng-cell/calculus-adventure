@@ -15,6 +15,9 @@ for (const q of QUESTIONS) {
   (BY_TOPIC[q.topic] ||= []).push(q);
 }
 
+/** 全部知识点，供「技能不区分题型」的随机抽题使用 */
+export const ALL_TOPICS = Object.keys(BY_TOPIC);
+
 // 最近抽过的题，避免连续重复
 const recent = [];
 const RECENT_LIMIT = 8;
