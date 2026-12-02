@@ -22,3 +22,4 @@ qr.png
 # 打包产物
 *.zip
 .tmp-*/
+/tools/
