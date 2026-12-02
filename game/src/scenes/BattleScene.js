@@ -461,7 +461,8 @@ export default class BattleScene extends Phaser.Scene {
 
     // 护盾型技能：不造成伤害，给自己叠盾
     if (skill.shield) {
-      const sh = skillShield(skill, d.level);
+      // 护盾量 = 最大生命的 25%，正好挡下一次答错的反击
+      const sh = Math.round(GameState.data.maxHp * 0.25) + (d.level - 1) * 2;
       this.shield += sh;
       this.updatePlayerBar();
       sfx.heal();
@@ -485,7 +486,8 @@ export default class BattleScene extends Phaser.Scene {
 
   applyCounterAttack() {
     const d = GameState.data;
-    let dmg = Math.max(2, this.def.atk + Phaser.Math.Between(-1, 3));
+    // 答错惩罚按最大生命的 25% 计：约 4 次答错就会死（以前按怪物攻击力算，太轻）
+    let dmg = Math.max(8, Math.round(GameState.data.maxHp * 0.25) + Phaser.Math.Between(-2, 2));
 
     // 护盾优先扛伤害
     let absorbed = 0;

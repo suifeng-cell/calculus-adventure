@@ -816,6 +816,36 @@ export default class MapScene extends Phaser.Scene {
     });
   }
 
+  /**
+   * 脱困：把玩家放回出生点，并清掉一切可能卡住的状态。
+   * 暂停菜单里的「我卡住了」按钮会调用它。
+   */
+  escape() {
+    try {
+      this.destroyQuiz?.();
+    } catch {}
+    this.cameras.main.resetFX();
+    this.cameras.main.setAlpha(1);
+    this.busy = false;
+    this.dialogue = null;
+    this.talkCooldown = 600;
+    this.portalCooldown = 900;
+    if (this.scene.get('Hud')?.dlg) {
+      const hud = this.scene.get('Hud');
+      hud.dlg = null;
+      if (hud.dlgRoot) {
+        hud.dlgRoot.destroy(true);
+        hud.dlgRoot = null;
+      }
+    }
+    const sp = this.area.spawn;
+    this.player.x = sp.x * this.ts + this.ts / 2;
+    this.player.y = (sp.y + 1) * this.ts - 2;
+    this.player.setDepth(this.player.y);
+    this.cameras.main.centerOn(this.player.x, this.player.y);
+    GameState.save();
+    this.hudToast('已回到本区域出生点', { size: 16, color: COLORS.goodText, duration: 1800 });
+  }
   openPause() {
     if (this.busy || this.dialogue) return;
     this.scene.pause();

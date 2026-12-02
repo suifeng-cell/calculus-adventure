@@ -77,6 +77,18 @@ export default class PauseScene extends Phaser.Scene {
           this.build();
         },
       },
+      {
+        label: '我卡住了 · 回到出生点',
+        onClick: () => {
+          sfx.confirm();
+          const map = this.scene.get('Map');
+          this.scene.stop();
+          for (const key of this.from.slice()) {
+            if (this.scene.manager.getScene(key)) this.scene.resume(key);
+          }
+          if (map && map.escape) map.escape();
+        },
+      },
       { label: '返回标题', onClick: () => this.goTitle() },
     ];
 
