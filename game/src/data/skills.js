@@ -1,18 +1,19 @@
 /**
- * 技能定义 v3.0
+ * 技能定义 v3.1
  *
- * 改名原因：v1.0 起题目已不再按题型分配，叫「三角爆破」「积分恢复」会让人
- * 误以为要用对应知识点答题。现在改成纯战斗向命名，效果上也真正区分开：
+ * 和 v3.0 的差别：技能重新和知识点挂钩了，但**不是硬绑定**。
+ * 每个技能有自己的 topicBias（偏好权重），抽题时优先给对应题型，
+ * 其余题型仍会混进来，避免刷同一类题刷到麻木。
  *
- *   迅击  —— 稳定输出，无冷却
- *   碎击  —— 高伤，2 回合冷却
- *   愈合  —— 回血 + 少量伤害，2 回合冷却
- *   屏障  —— 不造成伤害，给自身加护盾抵挡下次反击，3 回合冷却
+ *   幂次斩   → 偏幂函数求导
+ *   三角爆破 → 偏三角函数求导
+ *   积分恢复 → 偏积分（含定积分）
+ *   屏障     → 不偏科，全题库平均
  */
 export const SKILLS = {
   power: {
     id: 'power',
-    name: '迅击',
+    name: '幂次斩',
     glyph: '⚔',
     color: 0x6fa8ff,
     colorHex: '#9dc4ff',
@@ -21,13 +22,15 @@ export const SKILLS = {
     shield: 0,
     cooldown: 0,
     unlockLevel: 1,
-    tagline: '稳定输出，无冷却',
-    desc: '最基础的攻击。伤害中等但没有冷却，任何时候都能用，是整场战斗的地基。',
-    flavor: '快，准，不拖泥带水。',
+    tagline: '稳定输出，偏幂函数求导',
+    desc: '最基础的攻击。伤害中等但没有冷却，任何时候都能用。出题偏幂函数求导，适合稳扎稳打。',
+    flavor: '指数往下一级，刀锋也是。',
+    topics: ['power'],
+    topicBias: { power: 3 },
   },
   trig: {
     id: 'trig',
-    name: '碎击',
+    name: '三角爆破',
     glyph: '✹',
     color: 0xd97a4f,
     colorHex: '#f0a37a',
@@ -36,13 +39,15 @@ export const SKILLS = {
     shield: 0,
     cooldown: 2,
     unlockLevel: 2,
-    tagline: '高伤，两回合冷却',
-    desc: '伤害最高的一击，用完后要冷却 2 回合。适合在血线安全时压血，或在关键时刻收尾。',
-    flavor: '一次够了。',
+    tagline: '高伤，偏三角函数求导',
+    desc: '伤害最高的一击，用完后要冷却 2 回合。出题偏三角函数求导——负号和系数最容易错，值得练。',
+    flavor: '正弦与余弦在震荡中相消。',
+    topics: ['trig'],
+    topicBias: { trig: 3 },
   },
   integral: {
     id: 'integral',
-    name: '愈合',
+    name: '积分恢复',
     glyph: '✚',
     color: 0x64c17a,
     colorHex: '#8fe0a3',
@@ -51,9 +56,11 @@ export const SKILLS = {
     shield: 0,
     cooldown: 2,
     unlockLevel: 3,
-    tagline: '回血，两回合冷却',
-    desc: '回复自身生命并造成少量伤害。冷却 2 回合，答错被打残后的救命手段。',
+    tagline: '回血，偏积分题',
+    desc: '回复自身生命并造成少量伤害。出题偏积分与定积分，答错了正好复习常数 C 和上下限。',
     flavor: '把散落的力气重新收拢。',
+    topics: ['integral'],
+    topicBias: { integral: 3, defint: 2 },
   },
   ward: {
     id: 'ward',
@@ -66,9 +73,11 @@ export const SKILLS = {
     shield: 26,
     cooldown: 3,
     unlockLevel: 5,
-    tagline: '加护盾，三回合冷却',
-    desc: '不造成伤害，而是在身前织一层护盾，抵挡之后的反击。答错风险大的时候先架盾。',
+    tagline: '加护盾，不偏科',
+    desc: '不造成伤害，而是在身前织一层护盾，抵挡之后的反击。出题不偏科，全题库平均——当作全面复习。',
     flavor: '推演之前，先护住自己。',
+    topics: [],
+    topicBias: {},
   },
 };
 

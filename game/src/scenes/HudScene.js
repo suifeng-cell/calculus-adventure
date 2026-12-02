@@ -25,6 +25,11 @@ export default class HudScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.scale.off('resize', this.onResize, this));
     this.time.addEvent({ delay: 200, loop: true, callback: () => this.refresh() });
 
+    // 兜底：对话打开时，场景级点击也能推进（不依赖遮罩命中）
+    this.input.on('pointerdown', () => {
+      if (this.dlg) this.stepDialogue();
+    });
+
     this.input.keyboard?.on('keydown-E', () => {
       if (this.dlg) this.stepDialogue();
     });
@@ -84,6 +89,22 @@ export default class HudScene extends Phaser.Scene {
     c.add(this.dlgName);
     c.add(this.dlgBody);
 
+    // 显式「继续」按钮：不依赖遮罩命中，手机端一定有反馈
+    if (this.dlgBtn) {
+      this.dlgBtn.destroy();
+      this.dlgBtn = null;
+    }
+    this.dlgBtn = makeButton(this, {
+      x: x + w - 46,
+      y: y + h - 24,
+      w: 72,
+      h: 28,
+      label: '继续 ▶',
+      fontSize: 12,
+      onClick: () => this.stepDialogue(),
+    });
+    c.add(this.dlgBtn.container);
+
     // 窗口尺寸变化会重建对话框，这里把当前这句重新填回去，
     // 否则重建后会出现一个空白对话框
     if (this.dlg.current) {
@@ -106,6 +127,10 @@ export default class HudScene extends Phaser.Scene {
 
   stepDialogue() {
     if (!this.dlg) return;
+    // 防抖：遮罩与场景级监听可能同时触发同一次点击
+    const now = Date.now();
+    if (this.__lastStep && now - this.__lastStep < 90) return;
+    this.__lastStep = now;
     if (this.dlg.idx >= this.dlg.lines.length) {
       this.endDialogue();
       return;
@@ -119,6 +144,10 @@ export default class HudScene extends Phaser.Scene {
 
   endDialogue() {
     const cb = this.dlg ? this.dlg.onDone : null;
+    if (this.dlgBtn) {
+      this.dlgBtn.destroy();
+      this.dlgBtn = null;
+    }
     if (this.dlgRoot) {
       this.dlgRoot.destroy(true);
       this.dlgRoot = null;
@@ -173,6 +202,7 @@ export default class HudScene extends Phaser.Scene {
     const btns = [
       { label: '技', action: () => this.openPanel('skills') },
       { label: '包', action: () => this.openPanel('bag') },
+      { label: '任', action: () => this.openPanel('quests') },
       { label: '商', action: () => this.openShop() },
       { label: 'Ⅱ', action: () => this.openPause() },
     ];

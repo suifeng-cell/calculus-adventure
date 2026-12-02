@@ -371,7 +371,7 @@ function buildMountains() {
     grid: g,
     spawn: { x: 2, y: 9 },
     portals: [{ x: 1, y: 9, to: 'ruins', label: '返回 积分遗迹' }],
-    npcs: [],
+    npcs: [{ x: 20, y: 2, id: 'mountaineer' }],
     monsters,
   };
 }

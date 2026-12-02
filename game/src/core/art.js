@@ -471,6 +471,93 @@ function drawStoneLord(frame) {
   return p;
 }
 
+// ─────────────────────────── 宝箱与可交互物 ───────────────────────────
+
+function drawChest(open) {
+  const p = new Pix(16, 16);
+  p.ellipse(8, 15, 7, 1.4, 0x2a2f4a);
+  // 箱体
+  p.rect(2, 8, 12, 6, C.wood);
+  p.rect(2, 8, 12, 1, C.woodHi);
+  p.rect(2, 13, 12, 1, C.woodShade);
+  // 金属包边
+  p.rect(4, 8, 2, 6, 0x8a7a5a);
+  p.rect(10, 8, 2, 6, 0x8a7a5a);
+  p.rect(2, 11, 12, 1, 0x6f6248);
+  // 锁扣
+  p.rect(7, 9, 2, 2, C.gold);
+  p.set(8, 9, 0xfff0b0);
+
+  if (open) {
+    p.rect(2, 2, 12, 3, C.woodShade);
+    p.rect(2, 2, 12, 1, C.woodHi);
+    p.rect(4, 2, 2, 3, 0x8a7a5a);
+    p.rect(10, 2, 2, 3, 0x8a7a5a);
+    p.rect(3, 6, 10, 2, 0xffe08a);
+    p.rect(4, 5, 8, 1, 0xfff3c4);
+  } else {
+    p.rect(2, 5, 12, 3, C.wood);
+    p.rect(2, 5, 12, 1, C.woodHi);
+    p.rect(4, 5, 2, 3, 0x8a7a5a);
+    p.rect(10, 5, 2, 3, 0x8a7a5a);
+    p.rect(7, 4, 2, 1, C.gold);
+  }
+  p.outline(C.ink);
+  return p;
+}
+
+function drawScroll() {
+  const p = new Pix(16, 16);
+  p.ellipse(8, 15, 5, 1.2, 0x2a2f4a);
+  p.rect(3, 4, 10, 9, 0xf2e3bf);
+  p.rect(3, 4, 10, 1, 0xfff6dc);
+  p.rect(2, 3, 2, 11, C.wood);
+  p.rect(12, 3, 2, 11, C.wood);
+  p.rect(2, 3, 2, 1, C.woodHi);
+  p.rect(12, 3, 2, 1, C.woodHi);
+  p.rect(5, 6, 6, 1, 0x8a7a5a);
+  p.rect(5, 8, 5, 1, 0x8a7a5a);
+  p.rect(5, 10, 6, 1, 0x8a7a5a);
+  p.rect(7, 11, 2, 3, 0xb84a5a);
+  p.outline(C.ink);
+  return p;
+}
+
+function drawLog() {
+  const p = new Pix(16, 16);
+  p.ellipse(8, 15, 6, 1.2, 0x2a2f4a);
+  p.rect(3, 6, 10, 8, 0xe8dcc0);
+  p.rect(3, 6, 10, 1, 0xfff6dc);
+  p.rect(4, 9, 8, 1, 0xa89a80);
+  p.rect(4, 11, 7, 1, 0xa89a80);
+  p.rect(2, 4, 12, 3, 0x5b6fa8);
+  p.rect(2, 4, 12, 1, 0x7d92cc);
+  p.rect(6, 3, 4, 1, 0x5b6fa8);
+  p.outline(C.ink);
+  return p;
+}
+
+function drawMountaineer() {
+  const p = new Pix(16, 16);
+  p.ellipse(8, 14.5, 4, 1, 0x2a2f4a);
+  p.rect(5, 11, 2, 3, 0x4a3a2a);
+  p.rect(9, 11, 2, 3, 0x4a3a2a);
+  p.rect(2, 7, 4, 5, 0x7a5636);
+  p.rect(2, 7, 4, 1, 0x966c46);
+  p.rect(3, 9, 2, 1, 0xc9a06a);
+  p.rect(5, 7, 7, 5, 0x2f6b52);
+  p.rect(5, 7, 7, 1, 0x469151);
+  p.rect(5, 11, 7, 1, 0x25533e);
+  p.ellipse(8, 4.6, 3.8, 3.4, C.skin);
+  p.rect(4, 1, 9, 2, 0x8a6a3a);
+  p.rect(3, 2, 11, 1, 0xa8844a);
+  p.set(6, 5, C.eye);
+  p.set(10, 5, C.eye);
+  p.rect(13, 6, 1, 8, 0x966c46);
+  p.outline(C.ink);
+  return p;
+}
+
 // ─────────────────────────── NPC ───────────────────────────
 
 function drawNpc(kind) {
@@ -831,6 +918,13 @@ export function createAllTextures(scene) {
   drawNpc('scholar').toTexture(g, 'npc_scholar');
   drawNpc('traveler').toTexture(g, 'npc_traveler');
   drawNpc('stele').toTexture(g, 'npc_stele');
+  drawMountaineer().toTexture(g, 'npc_mountaineer');
+
+  // 宝箱与可交互物（v3.1）
+  drawChest(false).toTexture(g, 'chest_closed');
+  drawChest(true).toTexture(g, 'chest_open');
+  drawScroll().toTexture(g, 'obj_scroll');
+  drawLog().toTexture(g, 'obj_log');
 
   g.destroy();
 }

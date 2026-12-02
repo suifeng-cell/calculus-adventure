@@ -3,6 +3,9 @@ import { COLORS, FONT, panel, makeButton, fitSize } from '../core/ui.js';
 import { GameState } from '../core/state.js';
 import { SKILL_LIST, skillDamage, skillHeal } from '../data/skills.js';
 import { TOPIC_LABELS, TOTAL_QUESTIONS } from '../data/questionBank.js';
+import { QuestSystem } from '../core/questSystem.js';
+import { TOTAL_CHESTS } from '../data/chests.js';
+import { TOTAL_QUESTS } from '../data/quests.js';
 import { sfx } from '../core/audio.js';
 
 export default class PanelScene extends Phaser.Scene {
@@ -46,7 +49,7 @@ export default class PanelScene extends Phaser.Scene {
     const y = (H - h) / 2;
     panel(this, x, y, w, h, { fill: COLORS.panel, border: COLORS.border });
 
-    const title = this.mode === 'skills' ? '技能' : '背包 · 战绩';
+    const title = this.mode === 'skills' ? '技能' : this.mode === 'quests' ? '任务 · 探索' : '背包 · 战绩';
     this.add
       .text(x + 20, y + 16, title, {
         fontFamily: FONT,
@@ -57,6 +60,7 @@ export default class PanelScene extends Phaser.Scene {
       .setOrigin(0, 0);
 
     if (this.mode === 'skills') this.buildSkills(x, y, w, h);
+    else if (this.mode === 'quests') this.buildQuests(x, y, w, h);
     else this.buildBag(x, y, w, h);
 
     makeButton(this, {
@@ -186,6 +190,84 @@ export default class PanelScene extends Phaser.Scene {
         .setOrigin(0, 0);
       this.add
         .text(x + 28, ry + 26, r[2], {
+          fontFamily: FONT,
+          fontSize: '11px',
+          color: COLORS.textFaint,
+          wordWrap: { width: w - 56 },
+        })
+        .setOrigin(0, 0);
+    });
+  }
+
+  /** 任务 · 探索：支线任务进度 + 宝箱收集度 */
+  buildQuests(x, y, w, h) {
+    const list = QuestSystem.allQuests();
+    const chestsOpened = Object.keys(GameState.data.chests || {}).length;
+    const rows = [];
+
+    // 顶部概览
+    rows.push({
+      title: `支线任务 ${list.filter((q) => q.state === 'done').length}/${TOTAL_QUESTS}`,
+      value: `宝箱 ${chestsOpened}/${TOTAL_CHESTS}`,
+      desc: '宝箱与任务进度都会自动存档，重复进入不会重复发奖',
+      tone: 'head',
+    });
+
+    for (const q of list) {
+      let status;
+      let tone = 'normal';
+      if (q.state === 'none') {
+        status = '未接取';
+        tone = 'faint';
+      } else if (q.state === 'done') {
+        status = '已完成';
+        tone = 'done';
+      } else if (q.ready) {
+        status = '可交付';
+        tone = 'ready';
+      } else {
+        status = `进行中 ${q.progress}/${q.count}`;
+      }
+      rows.push({
+        title: q.name,
+        value: status,
+        desc: `${q.goalText}　（${q.area === 'village' ? '初始村庄' : q.area === 'forest' ? '导数森林' : q.area === 'ruins' ? '积分遗迹' : '极限山脉'}）`,
+        tone,
+      });
+    }
+
+    const rowH = Math.min(56, (h - 86) / rows.length);
+    const startY = y + 60;
+    rows.forEach((r, i) => {
+      const ry = startY + i * rowH;
+      if (i % 2 === 0) {
+        const g = this.add.graphics();
+        g.fillStyle(0x232a52, 0.45);
+        g.fillRect(x + 16, ry, w - 32, rowH - 6);
+      }
+
+      const color =
+        r.tone === 'done' ? COLORS.goodText : r.tone === 'ready' ? COLORS.goldText : r.tone === 'faint' ? COLORS.textFaint : COLORS.text;
+
+      this.add
+        .text(x + 28, ry + 6, r.title, {
+          fontFamily: FONT,
+          fontSize: `${fitSize(this, 15, 11, 16)}px`,
+          color,
+          fontStyle: 'bold',
+        })
+        .setOrigin(0, 0);
+
+      this.add
+        .text(x + w - 28, ry + 6, r.value, {
+          fontFamily: FONT,
+          fontSize: `${fitSize(this, 13, 10, 14)}px`,
+          color: r.tone === 'ready' ? COLORS.goldText : COLORS.textDim,
+        })
+        .setOrigin(1, 0);
+
+      this.add
+        .text(x + 28, ry + 26, r.desc, {
           fontFamily: FONT,
           fontSize: '11px',
           color: COLORS.textFaint,

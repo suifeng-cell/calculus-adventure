@@ -38,19 +38,21 @@ export function poolSize(topics) {
  * 直到高等级才偶尔出现。现在改成平滑权重，1 级就混入中等题。
  */
 export function drawQuestion(topics, level = 1, opts = {}) {
-  const { excludeRecent = true } = opts;
+  const { excludeRecent = true, bias = null } = opts;
   const pool = [];
   for (const t of topics) {
-    for (const q of BY_TOPIC[t] || []) pool.push(q);
+    // bias 是「知识点偏好」：技能对应的题型权重更高，但不是只出这一类
+    const tw = (bias && bias[t]) || 1;
+    for (const q of BY_TOPIC[t] || []) pool.push({ q, tw });
   }
   if (pool.length === 0) throw new Error(`题库为空：${topics.join(',')}`);
 
   // 1~2 级瞄准难度 2，3 级起瞄准难度 3
   const targetDiff = level <= 2 ? 2 : 3;
-  const weighted = pool.map((q) => {
+  const weighted = pool.map(({ q, tw }) => {
     const dist = Math.abs((q.difficulty || 1) - targetDiff);
     // 平滑权重：越接近目标越常见，但远处仍有 0.6 的底，避免某些题永远抽不到
-    const w = Math.max(0.6, 3.2 - dist * 1.3);
+    const w = Math.max(0.6, 3.2 - dist * 1.3) * tw;
     return { q, w };
   });
 

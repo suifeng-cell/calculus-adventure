@@ -4,8 +4,39 @@ import { isBlockedChar, getArea } from '../data/areas.js';
 import { MONSTERS } from '../data/monsters.js';
 import { GameState } from '../core/state.js';
 import { Runtime } from '../core/runtime.js';
+import { QuestSystem } from '../core/questSystem.js';
+import { chestsIn } from '../data/chests.js';
+import { objectsIn } from '../data/objects.js';
+import { questsByGiver } from '../data/quests.js';
 import { COLORS, FONT, toast, fitSize } from '../core/ui.js';
 import { sfx } from '../core/audio.js';
+
+/** NPC 贴图 key */
+const NPC_TEX = {
+  scholar: 'npc_scholar',
+  traveler: 'npc_traveler',
+  stele: 'npc_stele',
+  mountaineer: 'npc_mountaineer',
+};
+
+/** NPC 显示名，用于任务对话落款 */
+const NPC_LABEL = {
+  scholar: '老学者 · 黎曼',
+  traveler: '迷路的旅人',
+  stele: '古老石碑',
+  mountaineer: '登山者 · 阿岚',
+};
+
+/** 把奖励对象转成一行中文，供对话里预告 */
+function rewardText(r) {
+  const parts = [];
+  if (r.gold) parts.push(`金币 +${r.gold}`);
+  if (r.xp) parts.push(`经验 +${r.xp}`);
+  if (r.fragments) parts.push(`公式残页 +${r.fragments}`);
+  if (r.potion) parts.push(`回复药水 +${r.potion}`);
+  if (r.charm) parts.push(`复活符 +${r.charm}`);
+  return parts.join('　');
+}
 
 export default class MapScene extends Phaser.Scene {
   constructor() {
@@ -23,6 +54,7 @@ export default class MapScene extends Phaser.Scene {
     this.dialogue = null;
     this.touchDir = { x: 0, y: 0 };
     this.portalCooldown = 700;
+    this.talkCooldown = 0;
     this.area = getArea(this.areaId);
     this.rows = this.area.rows;
     this.ts = TILE * PX;
@@ -152,7 +184,7 @@ export default class MapScene extends Phaser.Scene {
     for (const n of this.area.npcs) {
       const x = n.x * ts + ts / 2;
       const y = (n.y + 1) * ts - 2;
-      const key = n.id === 'scholar' ? 'npc_scholar' : n.id === 'stele' ? 'npc_stele' : 'npc_traveler';
+      const key = NPC_TEX[n.id] || 'npc_traveler';
       const spr = this.add.image(x, y, key).setOrigin(0.5, 1).setScale(PX).setDepth(y);
       // 点 NPC 也能对话（手机端主要靠这个）
       spr.setInteractive({ useHandCursor: true, pixelPerfect: false });
@@ -185,6 +217,61 @@ export default class MapScene extends Phaser.Scene {
         .setDepth(n.y + 1);
       this.tweens.add({ targets: mark, y: mark.y - 4, duration: 700, yoyo: true, repeat: -1 });
       n.mark = mark;
+    }
+
+    this.buildInteractables(ts);
+  }
+
+  /** 宝箱与可读对象（v3.1） */
+  buildInteractables(ts) {
+    this.chests = [];
+    this.objects = [];
+
+    for (const c of chestsIn(this.areaId)) {
+      const x = c.x * ts + ts / 2;
+      const y = (c.y + 1) * ts - 2;
+      const opened = GameState.hasChest(c.id);
+      const spr = this.add
+        .image(x, y, opened ? 'chest_open' : 'chest_closed')
+        .setOrigin(0.5, 1)
+        .setScale(PX)
+        .setDepth(y);
+      spr.setInteractive({ useHandCursor: true, pixelPerfect: false });
+      const node = { kind: 'chest', def: c, spr, x, y, opened, inRange: false };
+      if (!opened) {
+        this.tweens.add({ targets: spr, y: y - 3, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      } else {
+        spr.setAlpha(0.55);
+      }
+      spr.on('pointerup', () => {
+        if (this.dialogue || this.busy) return;
+        if (Math.hypot(this.player.x - node.x, this.player.y - node.y) < 96) this.interactWith(node);
+        else this.hudToast('离得太远了，走近一点', { size: 14, color: COLORS.textDim, duration: 1200 });
+      });
+      this.chests.push(node);
+    }
+
+    for (const o of objectsIn(this.areaId)) {
+      const x = o.x * ts + ts / 2;
+      const y = (o.y + 1) * ts - 2;
+      const done = GameState.hasObject(o.id);
+      const key = o.kind === 'scroll' ? 'obj_scroll' : 'obj_log';
+      const spr = this.add
+        .image(x, y, key)
+        .setOrigin(0.5, 1)
+        .setScale(PX)
+        .setDepth(y)
+        .setAlpha(done ? 0.45 : 1);
+      spr.setInteractive({ useHandCursor: true, pixelPerfect: false });
+      const node = { kind: 'object', def: o, spr, x, y, done, inRange: false };
+      if (!done) {
+        this.tweens.add({ targets: spr, y: y - 3, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      }
+      spr.on('pointerup', () => {
+        if (this.dialogue || this.busy) return;
+        if (Math.hypot(this.player.x - node.x, this.player.y - node.y) < 96) this.interactWith(node);
+      });
+      this.objects.push(node);
     }
   }
 
@@ -236,6 +323,7 @@ export default class MapScene extends Phaser.Scene {
 
   update(time, delta) {
     if (this.portalCooldown > 0) this.portalCooldown -= delta;
+    if (this.talkCooldown > 0) this.talkCooldown -= delta;
     if (this.busy || this.dialogue) return;
     const dt = delta / 1000;
 
@@ -333,7 +421,7 @@ export default class MapScene extends Phaser.Scene {
       // 边缘触发：进入范围只触发一次，站着不动不会反复弹对话
       if (nowIn && !n.inRange) {
         n.inRange = true;
-        if (!n.talked) {
+        if (!n.talked && this.talkCooldown <= 0) {
           n.talked = true;
           if (n.mark) n.mark.setVisible(false);
           this.talkTo(n);
@@ -344,11 +432,18 @@ export default class MapScene extends Phaser.Scene {
       }
     }
 
-    // 按 E 跟身边的 NPC 说话
+    // 近处可交互物（宝箱 / 卷轴）优先，其次是 NPC
+    const near = this.nearestInteractable();
+    this.updatePrompt(near);
+
     if (Phaser.Input.Keyboard.JustDown(this.keyE)) {
-      const near = this.npcs.find((n) => Math.hypot(px - n.x, py - n.y) < 90);
       if (near) {
-        this.talkTo(near);
+        this.interactWith(near.node);
+        return;
+      }
+      const npc = this.npcs.find((n) => Math.hypot(px - n.x, py - n.y) < 90);
+      if (npc) {
+        this.talkTo(npc);
         return;
       }
     }
@@ -364,7 +459,115 @@ export default class MapScene extends Phaser.Scene {
     }
   }
 
+  /** 距离玩家最近的可交互物（40px 内） */
+  nearestInteractable() {
+    const px = this.player.x;
+    const py = this.player.y;
+    let best = null;
+    let bestD = 44;
+    for (const node of [...(this.chests || []), ...(this.objects || [])]) {
+      const d = Math.hypot(px - node.x, py - node.y);
+      if (d < bestD) {
+        bestD = d;
+        best = { node, dist: d };
+      }
+    }
+    return best;
+  }
+
+  /** 头顶交互提示：走近才出现 */
+  updatePrompt(near) {
+    if (!this.prompt) {
+      this.prompt = this.add
+        .text(0, 0, '', {
+          fontFamily: FONT,
+          fontSize: '11px',
+          color: '#ffe8a8',
+          backgroundColor: '#101733',
+          padding: { x: 5, y: 3 },
+        })
+        .setOrigin(0.5, 1)
+        .setDepth(999999)
+        .setVisible(false);
+    }
+    if (!near || this.busy || this.dialogue) {
+      this.prompt.setVisible(false);
+      return;
+    }
+    const { node } = near;
+    let label;
+    if (node.kind === 'chest') label = node.opened ? '已开启' : 'E / 点击  开箱';
+    else label = node.done ? 'E / 点击  再看一眼' : 'E / 点击  查看';
+    this.prompt
+      .setText(label)
+      .setPosition(node.x, node.y - 30)
+      .setAlpha(node.opened && node.kind === 'chest' ? 0.6 : 1)
+      .setVisible(true);
+  }
+
   // ─────────────────────────── 交互 ───────────────────────────
+
+  interactWith(node) {
+    if (this.busy || this.dialogue) return;
+    if (node.kind === 'chest') this.openChestNode(node);
+    else this.readObjectNode(node);
+  }
+
+  openChestNode(node) {
+    const c = node.def;
+    // 已开过：只提示，绝不再发奖
+    if (node.opened || GameState.hasChest(c.id)) {
+      node.opened = true;
+      this.hudToast(`「${c.name}」已经空了`, { size: 15, color: COLORS.textDim, duration: 1500 });
+      return;
+    }
+    // 先落盘再发奖，避免中途刷新导致重复领取
+    if (!GameState.openChest(c.id)) return;
+    node.opened = true;
+
+    sfx.confirm();
+    this.cameras.main.flash(160, 90, 80, 40);
+    node.spr.setTexture('chest_open');
+    node.spr.setAlpha(0.55);
+    this.tweens.add({ targets: node.spr, scaleX: PX * 1.15, scaleY: PX * 0.9, duration: 110, yoyo: true });
+
+    const got = GameState.grantRewards(c.rewards);
+    GameState.save();
+    QuestSystem.emit('chest', { id: c.id });
+
+    this.busy = true;
+    this.hudToast(`打开「${c.name}」\n${got.join('　')}`, {
+      size: fitSize(this, 16, 12, 18),
+      color: COLORS.goldText,
+      duration: 2400,
+    });
+    this.time.delayedCall(600, () => {
+      this.busy = false;
+    });
+  }
+
+  readObjectNode(node) {
+    const o = node.def;
+    const first = !node.done && !GameState.hasObject(o.id);
+    if (first) {
+      GameState.markObject(o.id);
+      node.done = true;
+      node.spr.setAlpha(0.45);
+      const got = GameState.grantRewards(o.rewards);
+      if (o.kind === 'scroll') QuestSystem.emit('item', { id: o.id });
+      GameState.save();
+      this.hudToast(got.length ? `获得 ${got.join('　')}` : '记下了', {
+        size: 15,
+        color: COLORS.goodText,
+        duration: 1600,
+      });
+      sfx.confirm();
+    }
+    const lines = o.text.split('\n').map((t) => ({ who: o.name, text: t }));
+    this.showDialogue(lines, () => {
+      this.busy = false;
+    });
+  }
 
   startBattle(m) {
     this.busy = true;
@@ -400,7 +603,50 @@ export default class MapScene extends Phaser.Scene {
     sfx.confirm();
     this.cameras.main.fadeOut(180, 0, 0, 0);
     this.cameras.main.once('camerafadeoutcomplete', () => {
-      this.scene.start('Map', { areaId: p.to });
+      this.switchArea(p.to);
+    });
+  }
+
+  /**
+   * 原地切换区域。
+   *
+   * 不用 scene.restart() / scene.start(自己)：那会重新 launch Hud、重建整个场景，
+   * 实测会让场景停在「RUNNING 但 update 不再被调用」的僵死状态
+   * （人物走不动、宝箱点不开）。这里只重建世界与实体，场景实例本身不动。
+   */
+  switchArea(to) {
+    this.areaId = to;
+    GameState.data.area = to;
+    GameState.save();
+    Runtime.resetArea(to);
+
+    // 清掉旧地图与实体（Hud 是独立场景，不受影响）
+    this.children.removeAll(true);
+    this.prompt = null;
+    this.dialogue = null;
+
+    this.area = getArea(to);
+    this.rows = this.area.rows;
+    this.returnPos = null;
+    this.portalCooldown = 700;
+    this.talkCooldown = 0;
+
+    this.buildWorld();
+    this.buildPlayer();
+    this.buildEntities();
+    this.setupCamera();
+    this.applyZoom();
+
+    this.cameras.main.fadeIn(200, 0, 0, 0);
+    this.busy = false;
+
+    this.scene.get('Hud')?.refresh?.();
+    this.time.delayedCall(200, () => {
+      this.hudToast(`${this.area.name}\n${this.area.subtitle}`, {
+        size: fitSize(this, 22, 15, 26),
+        color: COLORS.accentText,
+        duration: 2000,
+      });
     });
   }
 
@@ -455,10 +701,60 @@ export default class MapScene extends Phaser.Scene {
         { who: '古老石碑', text: '深处的守卫以定积分为身。它要求你算准上下限之间的差，一步都不能错。' },
         { who: '古老石碑', text: '（提示：定积分题先找原函数，再代入上限减下限）' },
       ];
+    } else if (n.id === 'mountaineer') {
+      lines = [{ who: '登山者 · 阿岚', text: '往上就是山脊了。风大，站稳。' }];
+    }
+
+    // ── 支线任务：接取 / 进度 / 交付，全部挂在真实事件上 ──
+    const quest = questsByGiver(n.id)[0];
+    let afterTalk = null;
+    if (quest) {
+      const st = GameState.questState(quest.id);
+      const who = NPC_LABEL[n.id] || 'NPC';
+
+      if (st === 'none') {
+        lines = lines.concat(quest.dialogue.offer);
+        afterTalk = () => {
+          if (QuestSystem.accept(quest.id)) {
+            this.hudToast(`接取支线：${quest.name}\n${quest.goalText}`, {
+              size: fitSize(this, 16, 12, 18),
+              color: COLORS.accentText,
+              duration: 2600,
+            });
+            sfx.levelup();
+          }
+        };
+      } else if (st === 'active') {
+        if (QuestSystem.isReady(quest.id)) {
+          lines = lines
+            .concat(quest.dialogue.ready)
+            .concat([{ who, text: `（任务完成　${rewardText(quest.rewards)}）` }]);
+          afterTalk = () => {
+            const got = QuestSystem.turnIn(quest.id);
+            if (!got) return;
+            this.hudToast(`支线完成：${quest.name}\n${got.join('　')}`, {
+              size: fitSize(this, 16, 12, 18),
+              color: COLORS.goldText,
+              duration: 2600,
+            });
+            sfx.levelup();
+          };
+        } else {
+          const p = GameState.questProgress(quest.id);
+          lines = lines
+            .concat(quest.dialogue.progress)
+            .concat([{ who, text: `（进度 ${p}/${quest.goal.count}　${quest.goalText}）` }]);
+        }
+      } else if (st === 'done') {
+        lines = lines.concat(quest.dialogue.done);
+      }
     }
 
     this.showDialogue(lines, () => {
       this.busy = false;
+      // 对话刚结束：短时间内别被同一个 NPC 再弹一次，避免「关不掉的对话」
+      this.talkCooldown = 900;
+      if (afterTalk) afterTalk();
       GameState.save();
     });
   }

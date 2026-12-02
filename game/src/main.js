@@ -67,6 +67,9 @@ if (import.meta.env.DEV) {
     window.__STATE__ = m.GameState;
     window.__DEV_UNLOCK__ = () => import('./core/devtools.js').then((d) => d.applyDevUnlock(3));
   });
+  import('./core/questSystem.js').then((m) => {
+    window.__QS__ = m.QuestSystem;
+  });
 }
 
 game.events.once('ready', () => {

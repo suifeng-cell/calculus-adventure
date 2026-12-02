@@ -4,6 +4,7 @@ import { SKILLS, SKILL_LIST, skillDamage, skillHeal, skillShield } from '../data
 import { drawQuestion, TOPIC_LABELS, ALL_TOPICS } from '../data/questionBank.js';
 import { GameState } from '../core/state.js';
 import { Runtime } from '../core/runtime.js';
+import { QuestSystem } from '../core/questSystem.js';
 import { COLORS, FONT, MATH_FONT, panel, makeButton, makeBar, toast, textStyle, fitSize } from '../core/ui.js';
 import { createQuizOverlay } from '../ui/QuizOverlay.js';
 import { sfx } from '../core/audio.js';
@@ -329,7 +330,7 @@ export default class BattleScene extends Phaser.Scene {
     this.activeSkill = skill;
 
     // 所有技能共用同一题库，题目随机；技能之间靠「效果」区分，不再绑定题型
-    const q = drawQuestion(ALL_TOPICS, GameState.data.level);
+    const q = drawQuestion(ALL_TOPICS, GameState.data.level, { bias: skill.topicBias });
     this.currentQuestion = q;
     this.answerResult = null;
     this.answered = null;
@@ -358,6 +359,8 @@ export default class BattleScene extends Phaser.Scene {
 
     if (correct) {
       sfx.correct();
+      // 真实事件：推进「答对 N 道积分类题」这类支线
+      QuestSystem.emit('answer', { topic: q.topic });
       this.applySkillHit();
     } else {
       sfx.wrong();
@@ -555,6 +558,7 @@ export default class BattleScene extends Phaser.Scene {
     d.fragments += 1;
     // 标记这只怪本次进入区域已击败，返回地图后不再出现
     Runtime.markDefeated(this.areaId, this.monsterIndex);
+    QuestSystem.emit('kill', { area: this.areaId, type: this.def.id });
     this.addGold(def.gold);
     const levels = GameState.addXp(def.xp);
 

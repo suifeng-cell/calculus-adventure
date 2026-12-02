@@ -8,9 +8,32 @@ const SAVE_KEY = 'calculus-adventure-save-v1';
 
 export const SKILL_ORDER = ['power', 'trig', 'integral'];
 
+/** 存档里 {id:true} 这类映射的兜底：非对象一律当空 */
+function sanitizeMap(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+  const out = {};
+  for (const [k, val] of Object.entries(v)) {
+    if (typeof k === 'string' && val) out[k] = true;
+  }
+  return out;
+}
+
+/** 任务状态兜底：坏档不能把界面搞崩 */
+function sanitizeQuests(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+  const out = {};
+  for (const [k, val] of Object.entries(v)) {
+    if (!val || typeof val !== 'object') continue;
+    const state = val.state === 'done' ? 'done' : 'active';
+    const progress = Number.isFinite(val.progress) ? Math.max(0, Math.floor(val.progress)) : 0;
+    out[k] = { state, progress };
+  }
+  return out;
+}
+
 function defaults() {
   return {
-    version: 2,
+    version: 4,
     level: 1,
     xp: 0,
     hp: 100,
@@ -26,6 +49,11 @@ function defaults() {
     // 商店系统（v1.0）
     inventory: { potion: 0, charm: 0 },
     upgrades: { dmg: 0, maxHp: 0 },
+    // 宝箱与可交互物（v3.1）：id → true 表示已开启 / 已读过
+    chests: {},
+    objects: {},
+    // 支线任务（v3.1）：id → { state: 'active'|'done', progress: number }
+    quests: {},
     totalPlayMs: 0,
   };
 }
@@ -69,6 +97,9 @@ export const GameState = {
         flags: { ...base.flags, ...(parsed.flags || {}) },
         inventory: { ...base.inventory, ...(parsed.inventory || {}) },
         upgrades: { ...base.upgrades, ...(parsed.upgrades || {}) },
+        chests: sanitizeMap(parsed.chests),
+        objects: sanitizeMap(parsed.objects),
+        quests: sanitizeQuests(parsed.quests),
       };
       this.clamp();
       return true;
@@ -192,6 +223,77 @@ export const GameState = {
     return true;
   },
 
+  // ── 宝箱 / 可交互物（v3.1） ──
+
+  hasChest(id) {
+    return !!this.data.chests?.[id];
+  },
+
+  /** 开箱：返回 false 表示已经开过（防重复领取） */
+  openChest(id) {
+    if (!this.data.chests) this.data.chests = {};
+    if (this.data.chests[id]) return false;
+    this.data.chests[id] = true;
+    return true;
+  },
+
+  hasObject(id) {
+    return !!this.data.objects?.[id];
+  },
+
+  markObject(id) {
+    if (!this.data.objects) this.data.objects = {};
+    if (this.data.objects[id]) return false;
+    this.data.objects[id] = true;
+    return true;
+  },
+
+  // ── 支线任务（v3.1） ──
+
+  questState(id) {
+    return this.data.quests?.[id]?.state || 'none';
+  },
+
+  questProgress(id) {
+    return this.data.quests?.[id]?.progress || 0;
+  },
+
+  setQuest(id, state, progress = 0) {
+    if (!this.data.quests) this.data.quests = {};
+    this.data.quests[id] = { state, progress };
+  },
+
+  // ── 统一发奖 ──
+
+  /**
+   * 发放一组奖励：{ gold, xp, fragments, potion, charm }
+   * 返回实际发放内容的文字描述数组，供界面显示。
+   */
+  grantRewards(rewards) {
+    const got = [];
+    if (!rewards) return got;
+    if (rewards.gold) {
+      this.addGold(rewards.gold);
+      got.push(`金币 +${rewards.gold}`);
+    }
+    if (rewards.xp) {
+      this.addXp(rewards.xp);
+      got.push(`经验 +${rewards.xp}`);
+    }
+    if (rewards.fragments) {
+      this.data.fragments += rewards.fragments;
+      got.push(`公式残页 +${rewards.fragments}`);
+    }
+    if (rewards.potion) {
+      this.addItem('potion', rewards.potion);
+      got.push(`回复药水 +${rewards.potion}`);
+    }
+    if (rewards.charm) {
+      this.addItem('charm', rewards.charm);
+      got.push(`复活符 +${rewards.charm}`);
+    }
+    return got;
+  },
   spendGold(n) {
     if (this.data.gold < n) return false;
     this.data.gold -= n;
