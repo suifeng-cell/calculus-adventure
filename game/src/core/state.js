@@ -19,7 +19,7 @@ function defaults() {
     fragments: 0,
     area: 'village',
     unlocked: { village: true, forest: true, ruins: false, mountains: false },
-    skills: { power: true, trig: false, integral: false },
+    skills: { power: true, trig: false, integral: false, ward: false },
     quest: { talkedScholar: false, forestKills: 0, scholarReward: false, metTraveler: false },
     stats: { kills: 0, battles: 0, correct: 0, wrong: 0, streak: 0, bestStreak: 0, answered: 0 },
     flags: { forestBossDefeated: false, ruinsBossDefeated: false, mountainsCleared: false, cleared: false },
@@ -137,6 +137,7 @@ export const GameState = {
     const d = this.data;
     if (d.level >= 2) d.skills.trig = true;
     if (d.level >= 3) d.skills.integral = true;
+    if (d.level >= 5) d.skills.ward = true;
     if (d.quest.scholarReward) d.skills.trig = true;
   },
 

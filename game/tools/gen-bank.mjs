@@ -110,19 +110,19 @@ const powerSpecial = [
       { t: '2\\sqrt{x}', e: '2*sqrt(x)' },
       { t: '-\\dfrac{1}{2\\sqrt{x}}', e: '-1/(2*sqrt(x))' },
     ],
-    expl: '$\\sqrt{x} = x^{\frac{1}{2}}$，套 $(x^{n})\' = n\\,x^{n-1}$：$n = \\dfrac{1}{2}$，得 $\\dfrac{1}{2}x^{-1/2} = \\dfrac{1}{2\\sqrt{x}}$。定义域 $x > 0$。',
+    expl: '$\\sqrt{x} = x^{\\frac{1}{2}}$，套 $(x^{n})\' = n\\,x^{n-1}$：$n = \\dfrac{1}{2}$，得 $\\dfrac{1}{2}x^{-1/2} = \\dfrac{1}{2\\sqrt{x}}$。定义域 $x > 0$。',
     domain: 'positive',
   },
   {
-    tex: '\\dfrac{d}{dx}\\left(x^{\frac{1}{3}}\\right)',
+    tex: '\\dfrac{d}{dx}\\left(x^{\\frac{1}{3}}\\right)',
     f: 'x**(1/3)',
-    correct: { t: '\\dfrac{1}{3}x^{-\frac{2}{3}}', e: 'x**(-2/3)/3' },
+    correct: { t: '\\dfrac{1}{3}x^{-\\frac{2}{3}}', e: 'x**(-2/3)/3' },
     wrongs: [
-      { t: '3x^{\frac{2}{3}}', e: '3*x**(2/3)' },
-      { t: '\\dfrac{1}{3}x^{\frac{4}{3}}', e: 'x**(4/3)/3' },
-      { t: '-\\dfrac{1}{3}x^{-\frac{4}{3}}', e: '-x**(-4/3)/3' },
+      { t: '3x^{\\frac{2}{3}}', e: '3*x**(2/3)' },
+      { t: '\\dfrac{1}{3}x^{\\frac{4}{3}}', e: 'x**(4/3)/3' },
+      { t: '-\\dfrac{1}{3}x^{-\\frac{4}{3}}', e: '-x**(-4/3)/3' },
     ],
-    expl: '指数 $\\dfrac{1}{3}$ 往下减一，得 $\\dfrac{1}{3} - 1 = -\\dfrac{2}{3}$，系数仍是 $\\dfrac{1}{3}$，所以是 $\\dfrac{1}{3}x^{-\frac{2}{3}}$。',
+    expl: '指数 $\\dfrac{1}{3}$ 往下减一，得 $\\dfrac{1}{3} - 1 = -\\dfrac{2}{3}$，系数仍是 $\\dfrac{1}{3}$，所以是 $\\dfrac{1}{3}x^{-\\frac{2}{3}}$。',
     domain: 'positive',
   },
   {
@@ -990,14 +990,14 @@ addDeriv({
 });
 addDeriv({
   prefix: 'P', topic: 'power', difficulty: 3,
-  tex: '\\dfrac{d}{dx}\\left(x^{\frac{3}{2}}\\right)', f: 'x**(3/2)',
-  correct: { t: '\\dfrac{3}{2}x^{\frac{1}{2}}', e: '3*x**(1/2)/2' },
+  tex: '\\dfrac{d}{dx}\\left(x^{\\frac{3}{2}}\\right)', f: 'x**(3/2)',
+  correct: { t: '\\dfrac{3}{2}x^{\\frac{1}{2}}', e: '3*x**(1/2)/2' },
   wrongs: [
-    { t: '\\dfrac{3}{2}x^{\frac{3}{2}}', e: '3*x**(3/2)/2' },
-    { t: '\\dfrac{2}{3}x^{\frac{1}{2}}', e: '2*x**(1/2)/3' },
-    { t: '\\dfrac{1}{2}x^{\frac{1}{2}}', e: 'x**(1/2)/2' },
+    { t: '\\dfrac{3}{2}x^{\\frac{3}{2}}', e: '3*x**(3/2)/2' },
+    { t: '\\dfrac{2}{3}x^{\\frac{1}{2}}', e: '2*x**(1/2)/3' },
+    { t: '\\dfrac{1}{2}x^{\\frac{1}{2}}', e: 'x**(1/2)/2' },
   ],
-  expl: '指数 $\\dfrac{3}{2}$ 减一得 $\\dfrac{1}{2}$，系数仍是 $\\dfrac{3}{2}$，所以是 $\\dfrac{3}{2}x^{\frac{1}{2}}$。',
+  expl: '指数 $\\dfrac{3}{2}$ 减一得 $\\dfrac{1}{2}$，系数仍是 $\\dfrac{3}{2}$，所以是 $\\dfrac{3}{2}x^{\\frac{1}{2}}$。',
   domain: 'positive',
 });
 addDeriv({
@@ -1026,14 +1026,14 @@ addDeriv({
 });
 addDeriv({
   prefix: 'E', topic: 'exp', difficulty: 3,
-  tex: '\\dfrac{d}{dx}\\left(e^{\frac{x}{2}}\\right)', f: 'exp(x/2)',
-  correct: { t: '\\dfrac{1}{2}e^{\frac{x}{2}}', e: 'exp(x/2)/2' },
+  tex: '\\dfrac{d}{dx}\\left(e^{\\frac{x}{2}}\\right)', f: 'exp(x/2)',
+  correct: { t: '\\dfrac{1}{2}e^{\\frac{x}{2}}', e: 'exp(x/2)/2' },
   wrongs: [
-    { t: '2e^{\frac{x}{2}}', e: '2*exp(x/2)' },
-    { t: 'e^{\frac{x}{2}}', e: 'exp(x/2)' },
+    { t: '2e^{\\frac{x}{2}}', e: '2*exp(x/2)' },
+    { t: 'e^{\\frac{x}{2}}', e: 'exp(x/2)' },
     { t: '\\dfrac{1}{2}e^{2x}', e: 'exp(2*x)/2' },
   ],
-  expl: '链式法则：$u = \\dfrac{x}{2}$，$u\' = \\dfrac{1}{2}$，所以结果是 $\\dfrac{1}{2}e^{\frac{x}{2}}$。',
+  expl: '链式法则：$u = \\dfrac{x}{2}$，$u\' = \\dfrac{1}{2}$，所以结果是 $\\dfrac{1}{2}e^{\\frac{x}{2}}$。',
 });
 addDeriv({
   prefix: 'E', topic: 'exp', difficulty: 3,
@@ -1214,13 +1214,13 @@ addIntegral({
 addIntegral({
   difficulty: 2,
   tex: '\\int \\sqrt{x}\\,dx', f: 'sqrt(x)',
-  correct: { t: '\\dfrac{2}{3}x^{\frac{3}{2}} + C', e: '2*x**(3/2)/3' },
+  correct: { t: '\\dfrac{2}{3}x^{\\frac{3}{2}} + C', e: '2*x**(3/2)/3' },
   wrongs: [
     { t: '\\dfrac{1}{2\\sqrt{x}} + C', e: '1/(2*sqrt(x))' },
-    { t: '\\dfrac{3}{2}x^{\frac{3}{2}} + C', e: '3*x**(3/2)/2' },
-    { t: '\\dfrac{2}{3}x^{\frac{2}{3}} + C', e: '2*x**(2/3)/3' },
+    { t: '\\dfrac{3}{2}x^{\\frac{3}{2}} + C', e: '3*x**(3/2)/2' },
+    { t: '\\dfrac{2}{3}x^{\\frac{2}{3}} + C', e: '2*x**(2/3)/3' },
   ],
-  expl: '$\\sqrt{x} = x^{\frac{1}{2}}$，积分后指数变 $\\dfrac{3}{2}$，再除以 $\\dfrac{3}{2}$（等于乘 $\\dfrac{2}{3}$），得 $\\dfrac{2}{3}x^{\frac{3}{2}} + C$。',
+  expl: '$\\sqrt{x} = x^{\\frac{1}{2}}$，积分后指数变 $\\dfrac{3}{2}$，再除以 $\\dfrac{3}{2}$（等于乘 $\\dfrac{2}{3}$），得 $\\dfrac{2}{3}x^{\\frac{3}{2}} + C$。',
   domain: 'positive',
 });
 addIntegral({
@@ -1313,7 +1313,7 @@ addDefint({
     { t: '\\dfrac{8}{3}', e: '8/3' },
     { t: '4', e: '4' },
   ],
-  expl: '原函数 $\\dfrac{2}{3}x^{\frac{3}{2}}$。代入 $4$ 得 $\\dfrac{2}{3}\\cdot 8 = \\dfrac{16}{3}$，代入 $0$ 得 $0$。',
+  expl: '原函数 $\\dfrac{2}{3}x^{\\frac{3}{2}}$。代入 $4$ 得 $\\dfrac{2}{3}\\cdot 8 = \\dfrac{16}{3}$，代入 $0$ 得 $0$。',
 });
 addDefint({
   difficulty: 2,
@@ -1380,6 +1380,241 @@ addDefint({
     { t: '2e^{2} - 2', e: '2*E**2 - 2' },
   ],
   expl: '原函数 $\\dfrac{1}{2}e^{2x}$。代入 $1$ 得 $\\dfrac{e^{2}}{2}$，代入 $0$ 得 $\\dfrac{1}{2}$，相减得 $\\dfrac{e^{2} - 1}{2}$。',
+});
+
+// ─────────────────────────── 反三角与复合函数（v3.0 加难） ───────────────────────────
+
+// 反三角函数求导
+addDeriv({
+  prefix: 'T', topic: 'trig', difficulty: 3,
+  tex: '\\dfrac{d}{dx}\\left(\\arcsin x\\right)', f: 'asin(x)',
+  correct: { t: '\\dfrac{1}{\\sqrt{1 - x^{2}}}', e: '1/sqrt(1 - x**2)' },
+  wrongs: [
+    { t: '\\dfrac{1}{\\sqrt{x^{2} - 1}}', e: '1/sqrt(x**2 - 1)' },
+    { t: '-\\dfrac{1}{\\sqrt{1 - x^{2}}}', e: '-1/sqrt(1 - x**2)' },
+    { t: '\\dfrac{1}{1 + x^{2}}', e: '1/(1 + x**2)' },
+  ],
+  expl: '$(\\arcsin x)\' = \\dfrac{1}{\\sqrt{1 - x^{2}}}$，定义域 $-1 < x < 1$。分母是 $\\sqrt{1-x^{2}}$，别和 $\\arctan$ 的 $1+x^{2}$ 搞混。',
+  domain: 'unit',
+});
+addDeriv({
+  prefix: 'T', topic: 'trig', difficulty: 3,
+  tex: '\\dfrac{d}{dx}\\left(\\arccos x\\right)', f: 'acos(x)',
+  correct: { t: '-\\dfrac{1}{\\sqrt{1 - x^{2}}}', e: '-1/sqrt(1 - x**2)' },
+  wrongs: [
+    { t: '\\dfrac{1}{\\sqrt{1 - x^{2}}}', e: '1/sqrt(1 - x**2)' },
+    { t: '-\\dfrac{1}{1 + x^{2}}', e: '-1/(1 + x**2)' },
+    { t: '\\dfrac{1}{1 + x^{2}}', e: '1/(1 + x**2)' },
+  ],
+  expl: '$(\\arccos x)\' = -\\dfrac{1}{\\sqrt{1 - x^{2}}}$。和 $\\arcsin$ 相比只差一个负号，$\\arccos$ 是递减的。',
+  domain: 'unit',
+});
+addDeriv({
+  prefix: 'T', topic: 'trig', difficulty: 3,
+  tex: '\\dfrac{d}{dx}\\left(\\arctan x\\right)', f: 'atan(x)',
+  correct: { t: '\\dfrac{1}{1 + x^{2}}', e: '1/(1 + x**2)' },
+  wrongs: [
+    { t: '\\dfrac{1}{\\sqrt{1 - x^{2}}}', e: '1/sqrt(1 - x**2)' },
+    { t: '-\\dfrac{1}{1 + x^{2}}', e: '-1/(1 + x**2)' },
+    { t: '\\dfrac{1}{1 - x^{2}}', e: '1/(1 - x**2)' },
+  ],
+  expl: '$(\\arctan x)\' = \\dfrac{1}{1 + x^{2}}$，定义域是全体实数，所以没有根号。',
+});
+addDeriv({
+  prefix: 'T', topic: 'trig', difficulty: 3,
+  tex: '\\dfrac{d}{dx}\\left(\\arcsin 2x\\right)', f: 'asin(2*x)',
+  correct: { t: '\\dfrac{2}{\\sqrt{1 - 4x^{2}}}', e: '2/sqrt(1 - 4*x**2)' },
+  wrongs: [
+    { t: '\\dfrac{1}{\\sqrt{1 - 4x^{2}}}', e: '1/sqrt(1 - 4*x**2)' },
+    { t: '\\dfrac{2}{\\sqrt{1 - x^{2}}}', e: '2/sqrt(1 - x**2)' },
+    { t: '\\dfrac{2}{1 + 4x^{2}}', e: '2/(1 + 4*x**2)' },
+  ],
+  expl: '链式法则：$(\\arcsin u)\' = \\dfrac{u\'}{\\sqrt{1 - u^{2}}}$。$u = 2x$，$u\' = 2$，所以是 $\\dfrac{2}{\\sqrt{1 - 4x^{2}}}$。',
+  domain: 'unit',
+});
+addDeriv({
+  prefix: 'T', topic: 'trig', difficulty: 3,
+  tex: '\\dfrac{d}{dx}\\left(\\arctan 3x\\right)', f: 'atan(3*x)',
+  correct: { t: '\\dfrac{3}{1 + 9x^{2}}', e: '3/(1 + 9*x**2)' },
+  wrongs: [
+    { t: '\\dfrac{1}{1 + 9x^{2}}', e: '1/(1 + 9*x**2)' },
+    { t: '\\dfrac{3}{1 + 3x^{2}}', e: '3/(1 + 3*x**2)' },
+    { t: '\\dfrac{3}{\\sqrt{1 - 9x^{2}}}', e: '3/sqrt(1 - 9*x**2)' },
+  ],
+  expl: '链式法则：$(\\arctan u)\' = \\dfrac{u\'}{1 + u^{2}}$。$u = 3x$，$u\' = 3$，$u^{2} = 9x^{2}$，得 $\\dfrac{3}{1 + 9x^{2}}$。',
+});
+
+// 反三角函数积分
+addIntegral({
+  difficulty: 3,
+  tex: '\\int \\dfrac{1}{\\sqrt{1 - x^{2}}}\\,dx', f: '1/sqrt(1 - x**2)',
+  correct: { t: '\\arcsin x + C', e: 'asin(x)' },
+  wrongs: [
+    { t: '\\arccos x + C', e: 'acos(x)' },
+    { t: '\\arctan x + C', e: 'atan(x)' },
+    { t: '\\ln\\left|x + \\sqrt{1 - x^{2}}\\right| + C', e: 'log(x + sqrt(1 - x**2))' },
+  ],
+  expl: '因为 $(\\arcsin x)\' = \\dfrac{1}{\\sqrt{1 - x^{2}}}$，所以 $\\int \\dfrac{1}{\\sqrt{1 - x^{2}}}dx = \\arcsin x + C$。$\\arccos$ 的导数是负的，不能选。',
+  domain: 'unit',
+});
+addIntegral({
+  difficulty: 3,
+  tex: '\\int \\dfrac{1}{1 + x^{2}}\\,dx', f: '1/(1 + x**2)',
+  correct: { t: '\\arctan x + C', e: 'atan(x)' },
+  wrongs: [
+    { t: '\\arcsin x + C', e: 'asin(x)' },
+    { t: '-\\arctan x + C', e: '-atan(x)' },
+    { t: '\\ln\\left(1 + x^{2}\\right) + C', e: 'log(1 + x**2)' },
+  ],
+  expl: '因为 $(\\arctan x)\' = \\dfrac{1}{1 + x^{2}}$，所以 $\\int \\dfrac{1}{1 + x^{2}}dx = \\arctan x + C$。',
+});
+addIntegral({
+  difficulty: 3,
+  tex: '\\int \\dfrac{2}{1 + x^{2}}\\,dx', f: '2/(1 + x**2)',
+  correct: { t: '2\\arctan x + C', e: '2*atan(x)' },
+  wrongs: [
+    { t: '\\arctan 2x + C', e: 'atan(2*x)' },
+    { t: '\\dfrac{1}{2}\\arctan x + C', e: 'atan(x)/2' },
+    { t: '2\\arcsin x + C', e: '2*asin(x)' },
+  ],
+  expl: '常数可以提到积分号外：$\\int \\dfrac{2}{1+x^{2}}dx = 2\\int\\dfrac{1}{1+x^{2}}dx = 2\\arctan x + C$。注意不是 $\\arctan 2x$。',
+});
+
+// 复合函数求导（链式法则）
+addDeriv({
+  prefix: 'C', topic: 'trig', difficulty: 3,
+  tex: '\\dfrac{d}{dx}\\left(\\sin\\left(x^{2}\\right)\\right)', f: 'sin(x**2)',
+  correct: { t: '2x\\cos\\left(x^{2}\\right)', e: '2*x*cos(x**2)' },
+  wrongs: [
+    { t: '\\cos\\left(x^{2}\\right)', e: 'cos(x**2)' },
+    { t: '2x\\sin\\left(x^{2}\\right)', e: '2*x*sin(x**2)' },
+    { t: '2\\cos\\left(x^{2}\\right)', e: '2*cos(x**2)' },
+  ],
+  expl: '链式法则：外层 $\\sin$ 求导得 $\\cos$，内层 $x^{2}$ 求导得 $2x$，相乘得 $2x\\cos(x^{2})$。',
+});
+addDeriv({
+  prefix: 'C', topic: 'exp', difficulty: 3,
+  tex: '\\dfrac{d}{dx}\\left(e^{3x^{2}}\\right)', f: 'exp(3*x**2)',
+  correct: { t: '6xe^{3x^{2}}', e: '6*x*exp(3*x**2)' },
+  wrongs: [
+    { t: 'e^{3x^{2}}', e: 'exp(3*x**2)' },
+    { t: '3xe^{3x^{2}}', e: '3*x*exp(3*x**2)' },
+    { t: '6x^{2}e^{3x^{2}}', e: '6*x**2*exp(3*x**2)' },
+  ],
+  expl: '链式法则：$u = 3x^{2}$，$u\' = 6x$，所以 $(e^{u})\' = e^{u}\\cdot u\' = 6xe^{3x^{2}}$。',
+});
+addDeriv({
+  prefix: 'C', topic: 'log', difficulty: 3,
+  tex: '\\dfrac{d}{dx}\\left(\\ln\\left(x^{2} + 1\\right)\\right)', f: 'log(x**2 + 1)',
+  correct: { t: '\\dfrac{2x}{x^{2} + 1}', e: '2*x/(x**2 + 1)' },
+  wrongs: [
+    { t: '\\dfrac{1}{x^{2} + 1}', e: '1/(x**2 + 1)' },
+    { t: '\\dfrac{2x}{x^{2}}', e: '2*x/x**2' },
+    { t: '\\dfrac{1}{2x}', e: '1/(2*x)' },
+  ],
+  expl: '链式法则：$u = x^{2} + 1$，$u\' = 2x$，得 $\\dfrac{2x}{x^{2}+1}$。分母是 $u$ 本身，分子是 $u\'$。',
+});
+addDeriv({
+  prefix: 'C', topic: 'power', difficulty: 3,
+  tex: '\\dfrac{d}{dx}\\left(\\sqrt{x^{2} + 1}\\right)', f: 'sqrt(x**2 + 1)',
+  correct: { t: '\\dfrac{x}{\\sqrt{x^{2} + 1}}', e: 'x/sqrt(x**2 + 1)' },
+  wrongs: [
+    { t: '\\dfrac{1}{2\\sqrt{x^{2} + 1}}', e: '1/(2*sqrt(x**2 + 1))' },
+    { t: '\\dfrac{2x}{\\sqrt{x^{2} + 1}}', e: '2*x/sqrt(x**2 + 1)' },
+    { t: '\\dfrac{1}{\\sqrt{x^{2} + 1}}', e: '1/sqrt(x**2 + 1)' },
+  ],
+  expl: '$\\sqrt{u} = u^{1/2}$，$(u^{1/2})\' = \\dfrac{1}{2}u^{-1/2}\\cdot u\'$。$u = x^{2}+1$，$u\' = 2x$，得 $\\dfrac{2x}{2\\sqrt{x^{2}+1}} = \\dfrac{x}{\\sqrt{x^{2}+1}}$。',
+});
+addDeriv({
+  prefix: 'C', topic: 'power', difficulty: 3,
+  tex: '\\dfrac{d}{dx}\\left(2x + 3\\right)^{5}', f: '(2*x + 3)**5',
+  correct: { t: '10\\left(2x + 3\\right)^{4}', e: '10*(2*x + 3)**4' },
+  wrongs: [
+    { t: '5\\left(2x + 3\\right)^{4}', e: '5*(2*x + 3)**4' },
+    { t: '2\\left(2x + 3\\right)^{4}', e: '2*(2*x + 3)**4' },
+    { t: '10\\left(2x + 3\\right)^{5}', e: '10*(2*x + 3)**5' },
+  ],
+  expl: '链式法则：外层 $u^{5}$ 求导得 $5u^{4}$，内层 $2x+3$ 求导得 $2$，相乘得 $10(2x+3)^{4}$。',
+});
+addDeriv({
+  prefix: 'C', topic: 'trig', difficulty: 3,
+  tex: '\\dfrac{d}{dx}\\left(\\cos\\left(3x + 1\\right)\\right)', f: 'cos(3*x + 1)',
+  correct: { t: '-3\\sin\\left(3x + 1\\right)', e: '-3*sin(3*x + 1)' },
+  wrongs: [
+    { t: '3\\sin\\left(3x + 1\\right)', e: '3*sin(3*x + 1)' },
+    { t: '-\\sin\\left(3x + 1\\right)', e: '-sin(3*x + 1)' },
+    { t: '-3\\cos\\left(3x + 1\\right)', e: '-3*cos(3*x + 1)' },
+  ],
+  expl: '$(\\cos u)\' = -\\sin u\\cdot u\'$。$u = 3x+1$，$u\' = 3$，得 $-3\\sin(3x+1)$。',
+});
+addDeriv({
+  prefix: 'C', topic: 'log', difficulty: 3,
+  tex: '\\dfrac{d}{dx}\\left(\\ln\\left(\\sin x\\right)\\right)', f: 'log(sin(x))',
+  correct: { t: '\\dfrac{\\cos x}{\\sin x}', e: 'cos(x)/sin(x)' },
+  wrongs: [
+    { t: '\\dfrac{1}{\\sin x}', e: '1/sin(x)' },
+    { t: '\\dfrac{\\cos x}{\\sin^{2}x}', e: 'cos(x)/sin(x)**2' },
+    { t: '-\\dfrac{\\cos x}{\\sin x}', e: '-cos(x)/sin(x)' },
+  ],
+  expl: '链式法则：$u = \\sin x$，$u\' = \\cos x$，$(\\ln u)\' = \\dfrac{u\'}{u} = \\dfrac{\\cos x}{\\sin x}$（也就是 $\\cot x$）。',
+});
+addDeriv({
+  prefix: 'C', topic: 'exp', difficulty: 3,
+  tex: '\\dfrac{d}{dx}\\left(\\sin\\left(e^{x}\\right)\\right)', f: 'sin(exp(x))',
+  correct: { t: 'e^{x}\\cos\\left(e^{x}\\right)', e: 'exp(x)*cos(exp(x))' },
+  wrongs: [
+    { t: '\\cos\\left(e^{x}\\right)', e: 'cos(exp(x))' },
+    { t: 'e^{x}\\sin\\left(e^{x}\\right)', e: 'exp(x)*sin(exp(x))' },
+    { t: '-e^{x}\\cos\\left(e^{x}\\right)', e: '-exp(x)*cos(exp(x))' },
+  ],
+  expl: '链式法则：外层 $\\sin$ 求导得 $\\cos$，内层 $e^{x}$ 求导还是 $e^{x}$，相乘得 $e^{x}\\cos(e^{x})$。',
+});
+
+// 更难的混合
+addDeriv({
+  prefix: 'C', topic: 'trig', difficulty: 3,
+  tex: '\\dfrac{d}{dx}\\left(x^{2}\\sin x\\right)', f: 'x**2*sin(x)',
+  correct: { t: '2x\\sin x + x^{2}\\cos x', e: '2*x*sin(x) + x**2*cos(x)' },
+  wrongs: [
+    { t: '2x\\cos x', e: '2*x*cos(x)' },
+    { t: 'x^{2}\\cos x', e: 'x**2*cos(x)' },
+    { t: '2x\\sin x - x^{2}\\cos x', e: '2*x*sin(x) - x**2*cos(x)' },
+  ],
+  expl: '乘积法则：$u = x^{2}$，$v = \\sin x$，得 $2x\\sin x + x^{2}\\cos x$。',
+});
+addDeriv({
+  prefix: 'C', topic: 'exp', difficulty: 3,
+  tex: '\\dfrac{d}{dx}\\left(e^{x}\\cos x\\right)', f: 'exp(x)*cos(x)',
+  correct: { t: 'e^{x}\\left(\\cos x - \\sin x\\right)', e: 'exp(x)*(cos(x) - sin(x))' },
+  wrongs: [
+    { t: 'e^{x}\\left(\\cos x + \\sin x\\right)', e: 'exp(x)*(cos(x) + sin(x))' },
+    { t: '-e^{x}\\sin x', e: '-exp(x)*sin(x)' },
+    { t: 'e^{x}\\cos x', e: 'exp(x)*cos(x)' },
+  ],
+  expl: '乘积法则：$u = e^{x}$，$v = \\cos x$，得 $e^{x}\\cos x + e^{x}(-\\sin x) = e^{x}(\\cos x - \\sin x)$。',
+});
+addIntegral({
+  difficulty: 3,
+  tex: '\\int \\cos 3x\\,dx', f: 'cos(3*x)',
+  correct: { t: '\\dfrac{1}{3}\\sin 3x + C', e: 'sin(3*x)/3' },
+  wrongs: [
+    { t: '3\\sin 3x + C', e: '3*sin(3*x)' },
+    { t: '\\sin 3x + C', e: 'sin(3*x)' },
+    { t: '-\\dfrac{1}{3}\\sin 3x + C', e: '-sin(3*x)/3' },
+  ],
+  expl: '$\\int \\cos kx\\,dx = \\dfrac{1}{k}\\sin kx + C$，$k = 3$ 时是除以 $3$。',
+});
+addIntegral({
+  difficulty: 3,
+  tex: '\\int \\left(e^{x} + \\dfrac{1}{x}\\right)dx', f: 'exp(x) + 1/x',
+  correct: { t: 'e^{x} + \\ln|x| + C', e: 'exp(x) + log(x)' },
+  wrongs: [
+    { t: 'e^{x} - \\ln|x| + C', e: 'exp(x) - log(x)' },
+    { t: 'e^{x} + \\dfrac{1}{x} + C', e: 'exp(x) + 1/x' },
+    { t: 'xe^{x} + \\ln|x| + C', e: 'x*exp(x) + log(x)' },
+  ],
+  expl: '逐项积分：$\\int e^{x}dx = e^{x}$，$\\int \\dfrac{1}{x}dx = \\ln|x|$，合计 $e^{x} + \\ln|x| + C$。',
+  domain: 'positive',
 });
 
 // ─────────────────────────── 汇总 ───────────────────────────

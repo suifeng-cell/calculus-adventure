@@ -54,10 +54,11 @@ export default class MenuScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     this.add
-      .text(W / 2, H * 0.12 + titleSize * 0.95, 'Main Menu', {
+      .text(W / 2, H * 0.12 + titleSize * 0.95, '答对，才打得中', {
         fontFamily: FONT,
-        fontSize: '12px',
-        color: '#4a5288',
+        fontSize: `${fitSize(this, 14, 11, 15)}px`,
+        color: '#6f7db5',
+        letterSpacing: 2,
       })
       .setOrigin(0.5);
 
@@ -123,7 +124,7 @@ export default class MenuScene extends Phaser.Scene {
       .text(
         W / 2,
         H - 16,
-        `固定题库 ${TOTAL_QUESTIONS} 题 · sympy 符号核验通过 · v1.0`,
+        `固定题库 ${TOTAL_QUESTIONS} 题 · sympy 符号核验通过 · v3.0`,
         { fontFamily: FONT, fontSize: '11px', color: '#4a5288' }
       )
       .setOrigin(0.5, 1);
@@ -175,6 +176,8 @@ export default class MenuScene extends Phaser.Scene {
       '  选择一个技能 → 回答数学题',
       '  答对：技能命中，敌人受伤',
       '  答错：技能落空，敌人反击',
+      '  技能有冷却，别只点同一个',
+      '  药水在战斗中随时能喝（商店购买）',
     ];
 
     const body = this.add
@@ -218,6 +221,7 @@ export default class MenuScene extends Phaser.Scene {
       '游戏运行时不生成任何新题目，只按知识点抽取。',
       '',
       '知识点范围：' + topicList,
+      '包含反三角函数求导、反三角积分、复合函数求导等进阶内容。',
       '',
       '核查方式：',
       '  1. 每题都用 sympy 做符号运算验证标准答案',

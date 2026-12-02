@@ -1,7 +1,7 @@
 {
   "name": "calculus-adventure",
   "private": true,
-  "version": "2.0.0",
+  "version": "3.0.0",
   "type": "module",
   "description": "微积分冒险：公式之境 —— 高数知识点冒险小游戏",
   "scripts": {
@@ -9,6 +9,8 @@
     "build": "vite build",
     "preview": "vite preview --host",
     "check:cmd": "node tools/check-cmd-eol.mjs ..",
+    "check:tex": "node tools/check-tex.mjs",
+    "gen:bank": "node tools/gen-bank.mjs",
     "verify:math": "python tools/verify-math.py"
   },
   "dependencies": {

@@ -91,13 +91,19 @@ export default class PanelScene extends Phaser.Scene {
         })
         .setOrigin(0, 0);
 
-      const topics = skill.topics.map((t) => TOPIC_LABELS[t] || t).join(' / ');
-      const stat = unlocked
-        ? `伤害 ${skillDamage(skill, d.level)}${skill.heal ? `　治疗 ${skillHeal(skill, d.level)}` : ''}`
+      const effect = unlocked
+        ? [
+            skill.damage ? `伤害 ${skillDamage(skill, d.level)}` : null,
+            skill.heal ? `治疗 ${skillHeal(skill, d.level)}` : null,
+            skill.shield ? `护盾 ${skill.shield}` : null,
+            skill.cooldown ? `冷却 ${skill.cooldown} 回合` : '无冷却',
+          ]
+            .filter(Boolean)
+            .join('　')
         : `Lv.${skill.unlockLevel} 解锁`;
 
       this.add
-        .text(x + 130, ry + 12, stat, {
+        .text(x + 130, ry + 12, effect, {
           fontFamily: FONT,
           fontSize: '12px',
           color: unlocked ? COLORS.goldText : COLORS.textFaint,
@@ -105,7 +111,7 @@ export default class PanelScene extends Phaser.Scene {
         .setOrigin(0, 0);
 
       this.add
-        .text(x + 32, ry + 36, `题库：${topics}`, {
+        .text(x + 32, ry + 36, skill.tagline || '', {
           fontFamily: FONT,
           fontSize: '12px',
           color: COLORS.textDim,

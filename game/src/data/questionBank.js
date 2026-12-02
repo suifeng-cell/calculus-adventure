@@ -32,7 +32,10 @@ export function poolSize(topics) {
 
 /**
  * 从给定知识点里抽一道题。
- * 难度会向玩家等级靠拢：等级越高越容易抽到难题，但低难度题仍保留。
+ *
+ * 难度曲线：目标难度随等级上移，但**任何等级都有机会抽到各档题**。
+ * 旧版 1 级只给难度 1，导致「简单题太多」，反三角、复合函数这类难题
+ * 直到高等级才偶尔出现。现在改成平滑权重，1 级就混入中等题。
  */
 export function drawQuestion(topics, level = 1, opts = {}) {
   const { excludeRecent = true } = opts;
@@ -42,10 +45,12 @@ export function drawQuestion(topics, level = 1, opts = {}) {
   }
   if (pool.length === 0) throw new Error(`题库为空：${topics.join(',')}`);
 
-  const targetDiff = level <= 1 ? 1 : level <= 2 ? 2 : 3;
+  // 1~2 级瞄准难度 2，3 级起瞄准难度 3
+  const targetDiff = level <= 2 ? 2 : 3;
   const weighted = pool.map((q) => {
     const dist = Math.abs((q.difficulty || 1) - targetDiff);
-    const w = dist === 0 ? 4 : dist === 1 ? 2 : 1;
+    // 平滑权重：越接近目标越常见，但远处仍有 0.6 的底，避免某些题永远抽不到
+    const w = Math.max(0.6, 3.2 - dist * 1.3);
     return { q, w };
   });
 

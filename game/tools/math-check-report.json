@@ -1,29 +1,29 @@
 {
   "source": "src\\data\\questions.json",
-  "total": 104,
-  "passed": 104,
+  "total": 124,
+  "passed": 124,
   "failed": 0,
   "manualChecked": 1,
   "topics": {
     "幂函数求导": {
-      "n": 21,
-      "ok": 21
+      "n": 23,
+      "ok": 23
     },
     "指数函数求导": {
-      "n": 12,
-      "ok": 12
+      "n": 15,
+      "ok": 15
     },
     "对数函数求导": {
-      "n": 12,
-      "ok": 12
+      "n": 14,
+      "ok": 14
     },
     "三角函数求导": {
-      "n": 17,
-      "ok": 17
+      "n": 25,
+      "ok": 25
     },
     "基本积分公式": {
-      "n": 22,
-      "ok": 22
+      "n": 27,
+      "ok": 27
     },
     "简单定积分": {
       "n": 20,
@@ -244,7 +244,7 @@
       "topicName": "幂函数求导",
       "difficulty": 3,
       "prompt": "求下列函数的导数：",
-      "answerText": "\\dfrac{1}{3}x^{-\frac{2}{3}}",
+      "answerText": "\\dfrac{1}{3}x^{-\\frac{2}{3}}",
       "kind": "deriv",
       "correct": {
         "ok": true,
@@ -1633,7 +1633,7 @@
       "topicName": "幂函数求导",
       "difficulty": 3,
       "prompt": "求下列函数的导数：",
-      "answerText": "\\dfrac{3}{2}x^{\frac{1}{2}}",
+      "answerText": "\\dfrac{3}{2}x^{\\frac{1}{2}}",
       "kind": "deriv",
       "correct": {
         "ok": true,
@@ -1702,7 +1702,7 @@
       "topicName": "指数函数求导",
       "difficulty": 3,
       "prompt": "求下列函数的导数：",
-      "answerText": "\\dfrac{1}{2}e^{\frac{x}{2}}",
+      "answerText": "\\dfrac{1}{2}e^{\\frac{x}{2}}",
       "kind": "deriv",
       "correct": {
         "ok": true,
@@ -2069,7 +2069,7 @@
       "topicName": "基本积分公式",
       "difficulty": 2,
       "prompt": "求下列不定积分：",
-      "answerText": "\\dfrac{2}{3}x^{\frac{3}{2}} + C",
+      "answerText": "\\dfrac{2}{3}x^{\\frac{3}{2}} + C",
       "kind": "antideriv",
       "correct": {
         "ok": true,
@@ -2391,6 +2391,461 @@
         "method": "定积分符号求值",
         "detail": "∫_[0,1] exp(2*x) dx = -1/2 + exp(2)/2，标准答案声明 (E**2 - 1)/2",
         "value": "-1/2 + exp(2)/2"
+      },
+      "distractors": {
+        "ok": true,
+        "method": "逐项与标准答案比对（符号+数值）",
+        "detail": "全部错误选项均与标准答案不同",
+        "bad": []
+      },
+      "structure": [],
+      "ok": true
+    },
+    {
+      "id": "T-18",
+      "topic": "trig",
+      "topicName": "三角函数求导",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "answerText": "\\dfrac{1}{\\sqrt{1 - x^{2}}}",
+      "kind": "deriv",
+      "correct": {
+        "ok": true,
+        "method": "符号运算",
+        "detail": "asin(x) 的导数为 1/sqrt(1 - x**2)（标准答案声明 1/sqrt(1 - x**2)）",
+        "expr_check": "diff(asin(x)) = 1/sqrt(1 - x**2); answer = 1/sqrt(1 - x**2)"
+      },
+      "distractors": {
+        "ok": true,
+        "method": "逐项与标准答案比对（符号+数值）",
+        "detail": "全部错误选项均与标准答案不同",
+        "bad": []
+      },
+      "structure": [],
+      "ok": true
+    },
+    {
+      "id": "T-19",
+      "topic": "trig",
+      "topicName": "三角函数求导",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "answerText": "-\\dfrac{1}{\\sqrt{1 - x^{2}}}",
+      "kind": "deriv",
+      "correct": {
+        "ok": true,
+        "method": "符号运算",
+        "detail": "acos(x) 的导数为 -1/sqrt(1 - x**2)（标准答案声明 -1/sqrt(1 - x**2)）",
+        "expr_check": "diff(acos(x)) = -1/sqrt(1 - x**2); answer = -1/sqrt(1 - x**2)"
+      },
+      "distractors": {
+        "ok": true,
+        "method": "逐项与标准答案比对（符号+数值）",
+        "detail": "全部错误选项均与标准答案不同",
+        "bad": []
+      },
+      "structure": [],
+      "ok": true
+    },
+    {
+      "id": "T-20",
+      "topic": "trig",
+      "topicName": "三角函数求导",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "answerText": "\\dfrac{1}{1 + x^{2}}",
+      "kind": "deriv",
+      "correct": {
+        "ok": true,
+        "method": "符号运算",
+        "detail": "atan(x) 的导数为 1/(x**2 + 1)（标准答案声明 1/(1 + x**2)）",
+        "expr_check": "diff(atan(x)) = 1/(x**2 + 1); answer = 1/(1 + x**2)"
+      },
+      "distractors": {
+        "ok": true,
+        "method": "逐项与标准答案比对（符号+数值）",
+        "detail": "全部错误选项均与标准答案不同",
+        "bad": []
+      },
+      "structure": [],
+      "ok": true
+    },
+    {
+      "id": "T-21",
+      "topic": "trig",
+      "topicName": "三角函数求导",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "answerText": "\\dfrac{2}{\\sqrt{1 - 4x^{2}}}",
+      "kind": "deriv",
+      "correct": {
+        "ok": true,
+        "method": "符号运算",
+        "detail": "asin(2*x) 的导数为 2/sqrt(1 - 4*x**2)（标准答案声明 2/sqrt(1 - 4*x**2)）",
+        "expr_check": "diff(asin(2*x)) = 2/sqrt(1 - 4*x**2); answer = 2/sqrt(1 - 4*x**2)"
+      },
+      "distractors": {
+        "ok": true,
+        "method": "逐项与标准答案比对（符号+数值）",
+        "detail": "全部错误选项均与标准答案不同",
+        "bad": []
+      },
+      "structure": [],
+      "ok": true
+    },
+    {
+      "id": "T-22",
+      "topic": "trig",
+      "topicName": "三角函数求导",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "answerText": "\\dfrac{3}{1 + 9x^{2}}",
+      "kind": "deriv",
+      "correct": {
+        "ok": true,
+        "method": "符号运算",
+        "detail": "atan(3*x) 的导数为 3/(9*x**2 + 1)（标准答案声明 3/(1 + 9*x**2)）",
+        "expr_check": "diff(atan(3*x)) = 3/(9*x**2 + 1); answer = 3/(1 + 9*x**2)"
+      },
+      "distractors": {
+        "ok": true,
+        "method": "逐项与标准答案比对（符号+数值）",
+        "detail": "全部错误选项均与标准答案不同",
+        "bad": []
+      },
+      "structure": [],
+      "ok": true
+    },
+    {
+      "id": "I-22",
+      "topic": "integral",
+      "topicName": "基本积分公式",
+      "difficulty": 3,
+      "prompt": "求下列不定积分：",
+      "answerText": "\\arcsin x + C",
+      "kind": "antideriv",
+      "correct": {
+        "ok": true,
+        "method": "符号运算",
+        "detail": "d/dx(asin(x)) = 1/sqrt(1 - x**2)，被积函数为 1/sqrt(1 - x**2)"
+      },
+      "distractors": {
+        "ok": true,
+        "method": "逐项与标准答案比对（符号+数值）",
+        "detail": "全部错误选项均与标准答案不同",
+        "bad": []
+      },
+      "structure": [],
+      "ok": true
+    },
+    {
+      "id": "I-23",
+      "topic": "integral",
+      "topicName": "基本积分公式",
+      "difficulty": 3,
+      "prompt": "求下列不定积分：",
+      "answerText": "\\arctan x + C",
+      "kind": "antideriv",
+      "correct": {
+        "ok": true,
+        "method": "符号运算",
+        "detail": "d/dx(atan(x)) = 1/(x**2 + 1)，被积函数为 1/(1 + x**2)"
+      },
+      "distractors": {
+        "ok": true,
+        "method": "逐项与标准答案比对（符号+数值）",
+        "detail": "全部错误选项均与标准答案不同",
+        "bad": []
+      },
+      "structure": [],
+      "ok": true
+    },
+    {
+      "id": "I-24",
+      "topic": "integral",
+      "topicName": "基本积分公式",
+      "difficulty": 3,
+      "prompt": "求下列不定积分：",
+      "answerText": "2\\arctan x + C",
+      "kind": "antideriv",
+      "correct": {
+        "ok": true,
+        "method": "符号运算",
+        "detail": "d/dx(2*atan(x)) = 2/(x**2 + 1)，被积函数为 2/(1 + x**2)"
+      },
+      "distractors": {
+        "ok": true,
+        "method": "逐项与标准答案比对（符号+数值）",
+        "detail": "全部错误选项均与标准答案不同",
+        "bad": []
+      },
+      "structure": [],
+      "ok": true
+    },
+    {
+      "id": "C-01",
+      "topic": "trig",
+      "topicName": "三角函数求导",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "answerText": "2x\\cos\\left(x^{2}\\right)",
+      "kind": "deriv",
+      "correct": {
+        "ok": true,
+        "method": "符号运算",
+        "detail": "sin(x**2) 的导数为 2*x*cos(x**2)（标准答案声明 2*x*cos(x**2)）",
+        "expr_check": "diff(sin(x**2)) = 2*x*cos(x**2); answer = 2*x*cos(x**2)"
+      },
+      "distractors": {
+        "ok": true,
+        "method": "逐项与标准答案比对（符号+数值）",
+        "detail": "全部错误选项均与标准答案不同",
+        "bad": []
+      },
+      "structure": [],
+      "ok": true
+    },
+    {
+      "id": "C-02",
+      "topic": "exp",
+      "topicName": "指数函数求导",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "answerText": "6xe^{3x^{2}}",
+      "kind": "deriv",
+      "correct": {
+        "ok": true,
+        "method": "符号运算",
+        "detail": "exp(3*x**2) 的导数为 6*x*exp(3*x**2)（标准答案声明 6*x*exp(3*x**2)）",
+        "expr_check": "diff(exp(3*x**2)) = 6*x*exp(3*x**2); answer = 6*x*exp(3*x**2)"
+      },
+      "distractors": {
+        "ok": true,
+        "method": "逐项与标准答案比对（符号+数值）",
+        "detail": "全部错误选项均与标准答案不同",
+        "bad": []
+      },
+      "structure": [],
+      "ok": true
+    },
+    {
+      "id": "C-03",
+      "topic": "log",
+      "topicName": "对数函数求导",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "answerText": "\\dfrac{2x}{x^{2} + 1}",
+      "kind": "deriv",
+      "correct": {
+        "ok": true,
+        "method": "符号运算",
+        "detail": "log(x**2 + 1) 的导数为 2*x/(x**2 + 1)（标准答案声明 2*x/(x**2 + 1)）",
+        "expr_check": "diff(log(x**2 + 1)) = 2*x/(x**2 + 1); answer = 2*x/(x**2 + 1)"
+      },
+      "distractors": {
+        "ok": true,
+        "method": "逐项与标准答案比对（符号+数值）",
+        "detail": "全部错误选项均与标准答案不同",
+        "bad": []
+      },
+      "structure": [],
+      "ok": true
+    },
+    {
+      "id": "C-04",
+      "topic": "power",
+      "topicName": "幂函数求导",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "answerText": "\\dfrac{x}{\\sqrt{x^{2} + 1}}",
+      "kind": "deriv",
+      "correct": {
+        "ok": true,
+        "method": "符号运算",
+        "detail": "sqrt(x**2 + 1) 的导数为 x/sqrt(x**2 + 1)（标准答案声明 x/sqrt(x**2 + 1)）",
+        "expr_check": "diff(sqrt(x**2 + 1)) = x/sqrt(x**2 + 1); answer = x/sqrt(x**2 + 1)"
+      },
+      "distractors": {
+        "ok": true,
+        "method": "逐项与标准答案比对（符号+数值）",
+        "detail": "全部错误选项均与标准答案不同",
+        "bad": []
+      },
+      "structure": [],
+      "ok": true
+    },
+    {
+      "id": "C-05",
+      "topic": "power",
+      "topicName": "幂函数求导",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "answerText": "10\\left(2x + 3\\right)^{4}",
+      "kind": "deriv",
+      "correct": {
+        "ok": true,
+        "method": "符号运算",
+        "detail": "(2*x + 3)**5 的导数为 10*(2*x + 3)**4（标准答案声明 10*(2*x + 3)**4）",
+        "expr_check": "diff((2*x + 3)**5) = 10*(2*x + 3)**4; answer = 10*(2*x + 3)**4"
+      },
+      "distractors": {
+        "ok": true,
+        "method": "逐项与标准答案比对（符号+数值）",
+        "detail": "全部错误选项均与标准答案不同",
+        "bad": []
+      },
+      "structure": [],
+      "ok": true
+    },
+    {
+      "id": "C-06",
+      "topic": "trig",
+      "topicName": "三角函数求导",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "answerText": "-3\\sin\\left(3x + 1\\right)",
+      "kind": "deriv",
+      "correct": {
+        "ok": true,
+        "method": "符号运算",
+        "detail": "cos(3*x + 1) 的导数为 -3*sin(3*x + 1)（标准答案声明 -3*sin(3*x + 1)）",
+        "expr_check": "diff(cos(3*x + 1)) = -3*sin(3*x + 1); answer = -3*sin(3*x + 1)"
+      },
+      "distractors": {
+        "ok": true,
+        "method": "逐项与标准答案比对（符号+数值）",
+        "detail": "全部错误选项均与标准答案不同",
+        "bad": []
+      },
+      "structure": [],
+      "ok": true
+    },
+    {
+      "id": "C-07",
+      "topic": "log",
+      "topicName": "对数函数求导",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "answerText": "\\dfrac{\\cos x}{\\sin x}",
+      "kind": "deriv",
+      "correct": {
+        "ok": true,
+        "method": "符号运算",
+        "detail": "log(sin(x)) 的导数为 1/tan(x)（标准答案声明 cos(x)/sin(x)）",
+        "expr_check": "diff(log(sin(x))) = 1/tan(x); answer = cos(x)/sin(x)"
+      },
+      "distractors": {
+        "ok": true,
+        "method": "逐项与标准答案比对（符号+数值）",
+        "detail": "全部错误选项均与标准答案不同",
+        "bad": []
+      },
+      "structure": [],
+      "ok": true
+    },
+    {
+      "id": "C-08",
+      "topic": "exp",
+      "topicName": "指数函数求导",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "answerText": "e^{x}\\cos\\left(e^{x}\\right)",
+      "kind": "deriv",
+      "correct": {
+        "ok": true,
+        "method": "符号运算",
+        "detail": "sin(exp(x)) 的导数为 exp(x)*cos(exp(x))（标准答案声明 exp(x)*cos(exp(x))）",
+        "expr_check": "diff(sin(exp(x))) = exp(x)*cos(exp(x)); answer = exp(x)*cos(exp(x))"
+      },
+      "distractors": {
+        "ok": true,
+        "method": "逐项与标准答案比对（符号+数值）",
+        "detail": "全部错误选项均与标准答案不同",
+        "bad": []
+      },
+      "structure": [],
+      "ok": true
+    },
+    {
+      "id": "C-09",
+      "topic": "trig",
+      "topicName": "三角函数求导",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "answerText": "2x\\sin x + x^{2}\\cos x",
+      "kind": "deriv",
+      "correct": {
+        "ok": true,
+        "method": "符号运算",
+        "detail": "x**2*sin(x) 的导数为 x*(x*cos(x) + 2*sin(x))（标准答案声明 2*x*sin(x) + x**2*cos(x)）",
+        "expr_check": "diff(x**2*sin(x)) = x*(x*cos(x) + 2*sin(x)); answer = 2*x*sin(x) + x**2*cos(x)"
+      },
+      "distractors": {
+        "ok": true,
+        "method": "逐项与标准答案比对（符号+数值）",
+        "detail": "全部错误选项均与标准答案不同",
+        "bad": []
+      },
+      "structure": [],
+      "ok": true
+    },
+    {
+      "id": "C-10",
+      "topic": "exp",
+      "topicName": "指数函数求导",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "answerText": "e^{x}\\left(\\cos x - \\sin x\\right)",
+      "kind": "deriv",
+      "correct": {
+        "ok": true,
+        "method": "符号运算",
+        "detail": "exp(x)*cos(x) 的导数为 sqrt(2)*exp(x)*cos(x + pi/4)（标准答案声明 exp(x)*(cos(x) - sin(x))）",
+        "expr_check": "diff(exp(x)*cos(x)) = sqrt(2)*exp(x)*cos(x + pi/4); answer = exp(x)*(cos(x) - sin(x))"
+      },
+      "distractors": {
+        "ok": true,
+        "method": "逐项与标准答案比对（符号+数值）",
+        "detail": "全部错误选项均与标准答案不同",
+        "bad": []
+      },
+      "structure": [],
+      "ok": true
+    },
+    {
+      "id": "I-25",
+      "topic": "integral",
+      "topicName": "基本积分公式",
+      "difficulty": 3,
+      "prompt": "求下列不定积分：",
+      "answerText": "\\dfrac{1}{3}\\sin 3x + C",
+      "kind": "antideriv",
+      "correct": {
+        "ok": true,
+        "method": "符号运算",
+        "detail": "d/dx(sin(3*x)/3) = cos(3*x)，被积函数为 cos(3*x)"
+      },
+      "distractors": {
+        "ok": true,
+        "method": "逐项与标准答案比对（符号+数值）",
+        "detail": "全部错误选项均与标准答案不同",
+        "bad": []
+      },
+      "structure": [],
+      "ok": true
+    },
+    {
+      "id": "I-26",
+      "topic": "integral",
+      "topicName": "基本积分公式",
+      "difficulty": 3,
+      "prompt": "求下列不定积分：",
+      "answerText": "e^{x} + \\ln|x| + C",
+      "kind": "antideriv",
+      "correct": {
+        "ok": true,
+        "method": "符号运算",
+        "detail": "d/dx(exp(x) + log(x)) = exp(x) + 1/x，被积函数为 exp(x) + 1/x"
       },
       "distractors": {
         "ok": true,

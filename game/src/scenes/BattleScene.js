@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { MONSTERS } from '../data/monsters.js';
-import { SKILLS, SKILL_LIST, skillDamage, skillHeal } from '../data/skills.js';
+import { SKILLS, SKILL_LIST, skillDamage, skillHeal, skillShield } from '../data/skills.js';
 import { drawQuestion, TOPIC_LABELS, ALL_TOPICS } from '../data/questionBank.js';
 import { GameState } from '../core/state.js';
 import { Runtime } from '../core/runtime.js';
@@ -26,7 +26,8 @@ export default class BattleScene extends Phaser.Scene {
     this.over = false;
     this.logs = [];
     this.quizOverlay = null;
-    this.cooldowns = { power: 0, trig: 0, integral: 0 };
+    this.cooldowns = { power: 0, trig: 0, integral: 0, ward: 0 };
+    this.shield = 0;
 
     // 这三项必须每场重置！Scene 实例会被复用，
     // 上一场胜利后 resultShown 若残留为 true，本场击杀时 victory() 会直接返回，
@@ -54,8 +55,20 @@ export default class BattleScene extends Phaser.Scene {
       if (this.lastResult) this.showResultPanel(this.lastResult);
       return;
     }
+
+    // buildBase() 会顺手销毁答题层（DOM）。如果答题正在进行，
+    // 必须把面板重新挂回来，否则 quizOpen 变 false 而 busy 仍是 true，
+    // 整场战斗会卡死：点什么都没反应。转屏/收起浏览器工具栏就会触发。
+    const wasOpen = this.quizOpen;
+    const prevAnswer = this.answerResult;
     this.buildBase();
-    // 答题面板是 DOM 层，尺寸自适应由 CSS 负责，这里不用重建
+    if (wasOpen && this.currentQuestion) {
+      this.quizOpen = true;
+      this.mountQuiz();
+      if (prevAnswer && this.quizOverlay) {
+        this.quizOverlay.showFeedback(prevAnswer, this.monster.hp <= 0 || GameState.data.hp <= 0);
+      }
+    }
   }
 
   destroyQuiz() {
@@ -271,7 +284,7 @@ export default class BattleScene extends Phaser.Scene {
     GameState.heal(40);
     GameState.save();
     sfx.heal();
-    this.refreshPlayerBar();
+    this.updatePlayerBar();
     this.potionBtn.setText(`药水 ×${GameState.itemCount('potion')}`);
     this.potionBtn.setEnabled(GameState.itemCount('potion') > 0);
     const t = this.add
@@ -286,11 +299,12 @@ export default class BattleScene extends Phaser.Scene {
     this.tweens.add({ targets: t, y: t.y - 30, alpha: 0, duration: 700, onComplete: () => t.destroy() });
   }
 
-  refreshPlayerBar() {
+  updatePlayerBar() {
     const d = GameState.data;
     if (!this.playerBar) return;
     this.playerBar.setRatio(d.hp / d.maxHp);
-    this.playerBar.setText(`${d.hp}/${d.maxHp}`);
+    const shieldPart = this.shield > 0 ? `  盾 ${this.shield}` : '';
+    this.playerBar.setText(`${d.hp}/${d.maxHp}${shieldPart}`);
     this.playerBar.setColor(d.hp / d.maxHp < 0.3 ? COLORS.bad : COLORS.good);
   }
 
@@ -441,6 +455,24 @@ export default class BattleScene extends Phaser.Scene {
       this.tweens.add({ targets: ht, y: ht.y - 30, alpha: 0, duration: 700, onComplete: () => ht.destroy() });
     }
 
+    // 护盾型技能：不造成伤害，给自己叠盾
+    if (skill.shield) {
+      const sh = skillShield(skill, d.level);
+      this.shield += sh;
+      this.updatePlayerBar();
+      sfx.heal();
+      const st = this.add
+        .text(90, this.scale.height * 0.36, `护盾 +${sh}`, {
+          fontFamily: FONT,
+          fontSize: '20px',
+          color: COLORS.accentText,
+          fontStyle: 'bold',
+        })
+        .setOrigin(0.5)
+        .setDepth(60);
+      this.tweens.add({ targets: st, y: st.y - 30, alpha: 0, duration: 800, onComplete: () => st.destroy() });
+    }
+
     if (this.monster.hp <= 0) {
       this.over = true;
       this.time.delayedCall(500, () => this.victory());
@@ -449,11 +481,31 @@ export default class BattleScene extends Phaser.Scene {
 
   applyCounterAttack() {
     const d = GameState.data;
-    const dmg = Math.max(2, this.def.atk + Phaser.Math.Between(-1, 3));
+    let dmg = Math.max(2, this.def.atk + Phaser.Math.Between(-1, 3));
+
+    // 护盾优先扛伤害
+    let absorbed = 0;
+    if (this.shield > 0) {
+      absorbed = Math.min(this.shield, dmg);
+      this.shield -= absorbed;
+      dmg -= absorbed;
+    }
+
     GameState.damage(dmg);
-    this.playerBar.setRatio(d.hp / d.maxHp);
-    this.playerBar.setText(`${d.hp}/${d.maxHp}`);
+    this.updatePlayerBar();
     this.playerBar.setColor(d.hp / d.maxHp < 0.3 ? COLORS.bad : COLORS.good);
+
+    if (absorbed > 0) {
+      const gt = this.add
+        .text(150, this.scale.height * 0.36, `护盾挡下 ${absorbed}`, {
+          fontFamily: FONT,
+          fontSize: '16px',
+          color: COLORS.accentText,
+        })
+        .setOrigin(0.5)
+        .setDepth(60);
+      this.tweens.add({ targets: gt, y: gt.y - 26, alpha: 0, duration: 700, onComplete: () => gt.destroy() });
+    }
 
     const t = this.add
       .text(90, this.scale.height * 0.32, `-${dmg}`, {
@@ -563,7 +615,7 @@ export default class BattleScene extends Phaser.Scene {
       GameState.data.hp = Math.max(1, Math.ceil(GameState.data.maxHp / 2));
       GameState.save();
       this.over = false;
-      this.refreshPlayerBar();
+      this.updatePlayerBar();
       sfx.heal();
       this.cameras.main.flash(260, 40, 90, 60);
       toast(this, '复活符碎裂，你以半血站了起来', { size: 16, color: COLORS.goodText, duration: 1800 });

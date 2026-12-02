@@ -3,7 +3,7 @@
     "name": "微积分冒险：公式之境 固定题库",
     "version": "2.0.0",
     "updated": "2026-12-02",
-    "totalQuestions": 104,
+    "totalQuestions": 124,
     "note": "本文件由 game/tools/gen-bank.mjs 生成，运行时不生成任何新题。exprs 与 options 一一对应，供 tools/verify-math.py 做 sympy 符号核验；tex 用于 KaTeX 排版。",
     "topics": {
       "power": "幂函数求导",
@@ -242,7 +242,7 @@
         "2*sqrt(x)"
       ],
       "answer": 1,
-      "explanation": "$\\sqrt{x} = x^{\frac{1}{2}}$，套 $(x^{n})' = n\\,x^{n-1}$：$n = \\dfrac{1}{2}$，得 $\\dfrac{1}{2}x^{-1/2} = \\dfrac{1}{2\\sqrt{x}}$。定义域 $x > 0$。",
+      "explanation": "$\\sqrt{x} = x^{\\frac{1}{2}}$，套 $(x^{n})' = n\\,x^{n-1}$：$n = \\dfrac{1}{2}$，得 $\\dfrac{1}{2}x^{-1/2} = \\dfrac{1}{2\\sqrt{x}}$。定义域 $x > 0$。",
       "verify": {
         "kind": "deriv",
         "f": "sqrt(x)",
@@ -254,12 +254,12 @@
       "topic": "power",
       "difficulty": 3,
       "prompt": "求下列函数的导数：",
-      "tex": "\\dfrac{d}{dx}\\left(x^{\frac{1}{3}}\\right) = ?",
+      "tex": "\\dfrac{d}{dx}\\left(x^{\\frac{1}{3}}\\right) = ?",
       "options": [
-        "\\dfrac{1}{3}x^{-\frac{2}{3}}",
-        "3x^{\frac{2}{3}}",
-        "\\dfrac{1}{3}x^{\frac{4}{3}}",
-        "-\\dfrac{1}{3}x^{-\frac{4}{3}}"
+        "\\dfrac{1}{3}x^{-\\frac{2}{3}}",
+        "3x^{\\frac{2}{3}}",
+        "\\dfrac{1}{3}x^{\\frac{4}{3}}",
+        "-\\dfrac{1}{3}x^{-\\frac{4}{3}}"
       ],
       "exprs": [
         "x**(-2/3)/3",
@@ -268,7 +268,7 @@
         "-x**(-4/3)/3"
       ],
       "answer": 0,
-      "explanation": "指数 $\\dfrac{1}{3}$ 往下减一，得 $\\dfrac{1}{3} - 1 = -\\dfrac{2}{3}$，系数仍是 $\\dfrac{1}{3}$，所以是 $\\dfrac{1}{3}x^{-\frac{2}{3}}$。",
+      "explanation": "指数 $\\dfrac{1}{3}$ 往下减一，得 $\\dfrac{1}{3} - 1 = -\\dfrac{2}{3}$，系数仍是 $\\dfrac{1}{3}$，所以是 $\\dfrac{1}{3}x^{-\\frac{2}{3}}$。",
       "verify": {
         "kind": "deriv",
         "f": "x**(1/3)",
@@ -1846,12 +1846,12 @@
       "topic": "power",
       "difficulty": 3,
       "prompt": "求下列函数的导数：",
-      "tex": "\\dfrac{d}{dx}\\left(x^{\frac{3}{2}}\\right) = ?",
+      "tex": "\\dfrac{d}{dx}\\left(x^{\\frac{3}{2}}\\right) = ?",
       "options": [
-        "\\dfrac{2}{3}x^{\frac{1}{2}}",
-        "\\dfrac{1}{2}x^{\frac{1}{2}}",
-        "\\dfrac{3}{2}x^{\frac{1}{2}}",
-        "\\dfrac{3}{2}x^{\frac{3}{2}}"
+        "\\dfrac{2}{3}x^{\\frac{1}{2}}",
+        "\\dfrac{1}{2}x^{\\frac{1}{2}}",
+        "\\dfrac{3}{2}x^{\\frac{1}{2}}",
+        "\\dfrac{3}{2}x^{\\frac{3}{2}}"
       ],
       "exprs": [
         "2*x**(1/2)/3",
@@ -1860,7 +1860,7 @@
         "3*x**(3/2)/2"
       ],
       "answer": 2,
-      "explanation": "指数 $\\dfrac{3}{2}$ 减一得 $\\dfrac{1}{2}$，系数仍是 $\\dfrac{3}{2}$，所以是 $\\dfrac{3}{2}x^{\frac{1}{2}}$。",
+      "explanation": "指数 $\\dfrac{3}{2}$ 减一得 $\\dfrac{1}{2}$，系数仍是 $\\dfrac{3}{2}$，所以是 $\\dfrac{3}{2}x^{\\frac{1}{2}}$。",
       "verify": {
         "kind": "deriv",
         "f": "x**(3/2)",
@@ -1924,12 +1924,12 @@
       "topic": "exp",
       "difficulty": 3,
       "prompt": "求下列函数的导数：",
-      "tex": "\\dfrac{d}{dx}\\left(e^{\frac{x}{2}}\\right) = ?",
+      "tex": "\\dfrac{d}{dx}\\left(e^{\\frac{x}{2}}\\right) = ?",
       "options": [
-        "2e^{\frac{x}{2}}",
-        "e^{\frac{x}{2}}",
+        "2e^{\\frac{x}{2}}",
+        "e^{\\frac{x}{2}}",
         "\\dfrac{1}{2}e^{2x}",
-        "\\dfrac{1}{2}e^{\frac{x}{2}}"
+        "\\dfrac{1}{2}e^{\\frac{x}{2}}"
       ],
       "exprs": [
         "2*exp(x/2)",
@@ -1938,7 +1938,7 @@
         "exp(x/2)/2"
       ],
       "answer": 3,
-      "explanation": "链式法则：$u = \\dfrac{x}{2}$，$u' = \\dfrac{1}{2}$，所以结果是 $\\dfrac{1}{2}e^{\frac{x}{2}}$。",
+      "explanation": "链式法则：$u = \\dfrac{x}{2}$，$u' = \\dfrac{1}{2}$，所以结果是 $\\dfrac{1}{2}e^{\\frac{x}{2}}$。",
       "verify": {
         "kind": "deriv",
         "f": "exp(x/2)",
@@ -2343,9 +2343,9 @@
       "tex": "\\int \\sqrt{x}\\,dx = ?",
       "options": [
         "\\dfrac{1}{2\\sqrt{x}} + C",
-        "\\dfrac{3}{2}x^{\frac{3}{2}} + C",
-        "\\dfrac{2}{3}x^{\frac{2}{3}} + C",
-        "\\dfrac{2}{3}x^{\frac{3}{2}} + C"
+        "\\dfrac{3}{2}x^{\\frac{3}{2}} + C",
+        "\\dfrac{2}{3}x^{\\frac{2}{3}} + C",
+        "\\dfrac{2}{3}x^{\\frac{3}{2}} + C"
       ],
       "exprs": [
         "1/(2*sqrt(x))",
@@ -2354,7 +2354,7 @@
         "2*x**(3/2)/3"
       ],
       "answer": 3,
-      "explanation": "$\\sqrt{x} = x^{\frac{1}{2}}$，积分后指数变 $\\dfrac{3}{2}$，再除以 $\\dfrac{3}{2}$（等于乘 $\\dfrac{2}{3}$），得 $\\dfrac{2}{3}x^{\frac{3}{2}} + C$。",
+      "explanation": "$\\sqrt{x} = x^{\\frac{1}{2}}$，积分后指数变 $\\dfrac{3}{2}$，再除以 $\\dfrac{3}{2}$（等于乘 $\\dfrac{2}{3}$），得 $\\dfrac{2}{3}x^{\\frac{3}{2}} + C$。",
       "verify": {
         "kind": "antideriv",
         "f": "sqrt(x)",
@@ -2563,7 +2563,7 @@
         "16/3"
       ],
       "answer": 3,
-      "explanation": "原函数 $\\dfrac{2}{3}x^{\frac{3}{2}}$。代入 $4$ 得 $\\dfrac{2}{3}\\cdot 8 = \\dfrac{16}{3}$，代入 $0$ 得 $0$。",
+      "explanation": "原函数 $\\dfrac{2}{3}x^{\\frac{3}{2}}$。代入 $4$ 得 $\\dfrac{2}{3}\\cdot 8 = \\dfrac{16}{3}$，代入 $0$ 得 $0$。",
       "verify": {
         "kind": "defint",
         "f": "sqrt(x)",
@@ -2731,6 +2731,526 @@
         "f": "exp(2*x)",
         "a": "0",
         "b": "1"
+      }
+    },
+    {
+      "id": "T-18",
+      "topic": "trig",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "tex": "\\dfrac{d}{dx}\\left(\\arcsin x\\right) = ?",
+      "options": [
+        "\\dfrac{1}{\\sqrt{1 - x^{2}}}",
+        "\\dfrac{1}{\\sqrt{x^{2} - 1}}",
+        "-\\dfrac{1}{\\sqrt{1 - x^{2}}}",
+        "\\dfrac{1}{1 + x^{2}}"
+      ],
+      "exprs": [
+        "1/sqrt(1 - x**2)",
+        "1/sqrt(x**2 - 1)",
+        "-1/sqrt(1 - x**2)",
+        "1/(1 + x**2)"
+      ],
+      "answer": 0,
+      "explanation": "$(\\arcsin x)' = \\dfrac{1}{\\sqrt{1 - x^{2}}}$，定义域 $-1 < x < 1$。分母是 $\\sqrt{1-x^{2}}$，别和 $\\arctan$ 的 $1+x^{2}$ 搞混。",
+      "verify": {
+        "kind": "deriv",
+        "f": "asin(x)",
+        "domain": "unit"
+      }
+    },
+    {
+      "id": "T-19",
+      "topic": "trig",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "tex": "\\dfrac{d}{dx}\\left(\\arccos x\\right) = ?",
+      "options": [
+        "\\dfrac{1}{\\sqrt{1 - x^{2}}}",
+        "-\\dfrac{1}{1 + x^{2}}",
+        "\\dfrac{1}{1 + x^{2}}",
+        "-\\dfrac{1}{\\sqrt{1 - x^{2}}}"
+      ],
+      "exprs": [
+        "1/sqrt(1 - x**2)",
+        "-1/(1 + x**2)",
+        "1/(1 + x**2)",
+        "-1/sqrt(1 - x**2)"
+      ],
+      "answer": 3,
+      "explanation": "$(\\arccos x)' = -\\dfrac{1}{\\sqrt{1 - x^{2}}}$。和 $\\arcsin$ 相比只差一个负号，$\\arccos$ 是递减的。",
+      "verify": {
+        "kind": "deriv",
+        "f": "acos(x)",
+        "domain": "unit"
+      }
+    },
+    {
+      "id": "T-20",
+      "topic": "trig",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "tex": "\\dfrac{d}{dx}\\left(\\arctan x\\right) = ?",
+      "options": [
+        "-\\dfrac{1}{1 + x^{2}}",
+        "\\dfrac{1}{1 - x^{2}}",
+        "\\dfrac{1}{1 + x^{2}}",
+        "\\dfrac{1}{\\sqrt{1 - x^{2}}}"
+      ],
+      "exprs": [
+        "-1/(1 + x**2)",
+        "1/(1 - x**2)",
+        "1/(1 + x**2)",
+        "1/sqrt(1 - x**2)"
+      ],
+      "answer": 2,
+      "explanation": "$(\\arctan x)' = \\dfrac{1}{1 + x^{2}}$，定义域是全体实数，所以没有根号。",
+      "verify": {
+        "kind": "deriv",
+        "f": "atan(x)",
+        "domain": "all"
+      }
+    },
+    {
+      "id": "T-21",
+      "topic": "trig",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "tex": "\\dfrac{d}{dx}\\left(\\arcsin 2x\\right) = ?",
+      "options": [
+        "\\dfrac{2}{1 + 4x^{2}}",
+        "\\dfrac{2}{\\sqrt{1 - 4x^{2}}}",
+        "\\dfrac{1}{\\sqrt{1 - 4x^{2}}}",
+        "\\dfrac{2}{\\sqrt{1 - x^{2}}}"
+      ],
+      "exprs": [
+        "2/(1 + 4*x**2)",
+        "2/sqrt(1 - 4*x**2)",
+        "1/sqrt(1 - 4*x**2)",
+        "2/sqrt(1 - x**2)"
+      ],
+      "answer": 1,
+      "explanation": "链式法则：$(\\arcsin u)' = \\dfrac{u'}{\\sqrt{1 - u^{2}}}$。$u = 2x$，$u' = 2$，所以是 $\\dfrac{2}{\\sqrt{1 - 4x^{2}}}$。",
+      "verify": {
+        "kind": "deriv",
+        "f": "asin(2*x)",
+        "domain": "unit"
+      }
+    },
+    {
+      "id": "T-22",
+      "topic": "trig",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "tex": "\\dfrac{d}{dx}\\left(\\arctan 3x\\right) = ?",
+      "options": [
+        "\\dfrac{3}{1 + 9x^{2}}",
+        "\\dfrac{1}{1 + 9x^{2}}",
+        "\\dfrac{3}{1 + 3x^{2}}",
+        "\\dfrac{3}{\\sqrt{1 - 9x^{2}}}"
+      ],
+      "exprs": [
+        "3/(1 + 9*x**2)",
+        "1/(1 + 9*x**2)",
+        "3/(1 + 3*x**2)",
+        "3/sqrt(1 - 9*x**2)"
+      ],
+      "answer": 0,
+      "explanation": "链式法则：$(\\arctan u)' = \\dfrac{u'}{1 + u^{2}}$。$u = 3x$，$u' = 3$，$u^{2} = 9x^{2}$，得 $\\dfrac{3}{1 + 9x^{2}}$。",
+      "verify": {
+        "kind": "deriv",
+        "f": "atan(3*x)",
+        "domain": "all"
+      }
+    },
+    {
+      "id": "I-22",
+      "topic": "integral",
+      "difficulty": 3,
+      "prompt": "求下列不定积分：",
+      "tex": "\\int \\dfrac{1}{\\sqrt{1 - x^{2}}}\\,dx = ?",
+      "options": [
+        "\\arccos x + C",
+        "\\arctan x + C",
+        "\\ln\\left|x + \\sqrt{1 - x^{2}}\\right| + C",
+        "\\arcsin x + C"
+      ],
+      "exprs": [
+        "acos(x)",
+        "atan(x)",
+        "log(x + sqrt(1 - x**2))",
+        "asin(x)"
+      ],
+      "answer": 3,
+      "explanation": "因为 $(\\arcsin x)' = \\dfrac{1}{\\sqrt{1 - x^{2}}}$，所以 $\\int \\dfrac{1}{\\sqrt{1 - x^{2}}}dx = \\arcsin x + C$。$\\arccos$ 的导数是负的，不能选。",
+      "verify": {
+        "kind": "antideriv",
+        "f": "1/sqrt(1 - x**2)",
+        "domain": "unit"
+      }
+    },
+    {
+      "id": "I-23",
+      "topic": "integral",
+      "difficulty": 3,
+      "prompt": "求下列不定积分：",
+      "tex": "\\int \\dfrac{1}{1 + x^{2}}\\,dx = ?",
+      "options": [
+        "-\\arctan x + C",
+        "\\ln\\left(1 + x^{2}\\right) + C",
+        "\\arctan x + C",
+        "\\arcsin x + C"
+      ],
+      "exprs": [
+        "-atan(x)",
+        "log(1 + x**2)",
+        "atan(x)",
+        "asin(x)"
+      ],
+      "answer": 2,
+      "explanation": "因为 $(\\arctan x)' = \\dfrac{1}{1 + x^{2}}$，所以 $\\int \\dfrac{1}{1 + x^{2}}dx = \\arctan x + C$。",
+      "verify": {
+        "kind": "antideriv",
+        "f": "1/(1 + x**2)",
+        "domain": "all"
+      }
+    },
+    {
+      "id": "I-24",
+      "topic": "integral",
+      "difficulty": 3,
+      "prompt": "求下列不定积分：",
+      "tex": "\\int \\dfrac{2}{1 + x^{2}}\\,dx = ?",
+      "options": [
+        "2\\arcsin x + C",
+        "2\\arctan x + C",
+        "\\arctan 2x + C",
+        "\\dfrac{1}{2}\\arctan x + C"
+      ],
+      "exprs": [
+        "2*asin(x)",
+        "2*atan(x)",
+        "atan(2*x)",
+        "atan(x)/2"
+      ],
+      "answer": 1,
+      "explanation": "常数可以提到积分号外：$\\int \\dfrac{2}{1+x^{2}}dx = 2\\int\\dfrac{1}{1+x^{2}}dx = 2\\arctan x + C$。注意不是 $\\arctan 2x$。",
+      "verify": {
+        "kind": "antideriv",
+        "f": "2/(1 + x**2)",
+        "domain": "all"
+      }
+    },
+    {
+      "id": "C-01",
+      "topic": "trig",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "tex": "\\dfrac{d}{dx}\\left(\\sin\\left(x^{2}\\right)\\right) = ?",
+      "options": [
+        "2x\\cos\\left(x^{2}\\right)",
+        "\\cos\\left(x^{2}\\right)",
+        "2x\\sin\\left(x^{2}\\right)",
+        "2\\cos\\left(x^{2}\\right)"
+      ],
+      "exprs": [
+        "2*x*cos(x**2)",
+        "cos(x**2)",
+        "2*x*sin(x**2)",
+        "2*cos(x**2)"
+      ],
+      "answer": 0,
+      "explanation": "链式法则：外层 $\\sin$ 求导得 $\\cos$，内层 $x^{2}$ 求导得 $2x$，相乘得 $2x\\cos(x^{2})$。",
+      "verify": {
+        "kind": "deriv",
+        "f": "sin(x**2)",
+        "domain": "all"
+      }
+    },
+    {
+      "id": "C-02",
+      "topic": "exp",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "tex": "\\dfrac{d}{dx}\\left(e^{3x^{2}}\\right) = ?",
+      "options": [
+        "e^{3x^{2}}",
+        "3xe^{3x^{2}}",
+        "6x^{2}e^{3x^{2}}",
+        "6xe^{3x^{2}}"
+      ],
+      "exprs": [
+        "exp(3*x**2)",
+        "3*x*exp(3*x**2)",
+        "6*x**2*exp(3*x**2)",
+        "6*x*exp(3*x**2)"
+      ],
+      "answer": 3,
+      "explanation": "链式法则：$u = 3x^{2}$，$u' = 6x$，所以 $(e^{u})' = e^{u}\\cdot u' = 6xe^{3x^{2}}$。",
+      "verify": {
+        "kind": "deriv",
+        "f": "exp(3*x**2)",
+        "domain": "all"
+      }
+    },
+    {
+      "id": "C-03",
+      "topic": "log",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "tex": "\\dfrac{d}{dx}\\left(\\ln\\left(x^{2} + 1\\right)\\right) = ?",
+      "options": [
+        "\\dfrac{2x}{x^{2}}",
+        "\\dfrac{1}{2x}",
+        "\\dfrac{2x}{x^{2} + 1}",
+        "\\dfrac{1}{x^{2} + 1}"
+      ],
+      "exprs": [
+        "2*x/x**2",
+        "1/(2*x)",
+        "2*x/(x**2 + 1)",
+        "1/(x**2 + 1)"
+      ],
+      "answer": 2,
+      "explanation": "链式法则：$u = x^{2} + 1$，$u' = 2x$，得 $\\dfrac{2x}{x^{2}+1}$。分母是 $u$ 本身，分子是 $u'$。",
+      "verify": {
+        "kind": "deriv",
+        "f": "log(x**2 + 1)",
+        "domain": "all"
+      }
+    },
+    {
+      "id": "C-04",
+      "topic": "power",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "tex": "\\dfrac{d}{dx}\\left(\\sqrt{x^{2} + 1}\\right) = ?",
+      "options": [
+        "\\dfrac{1}{\\sqrt{x^{2} + 1}}",
+        "\\dfrac{x}{\\sqrt{x^{2} + 1}}",
+        "\\dfrac{1}{2\\sqrt{x^{2} + 1}}",
+        "\\dfrac{2x}{\\sqrt{x^{2} + 1}}"
+      ],
+      "exprs": [
+        "1/sqrt(x**2 + 1)",
+        "x/sqrt(x**2 + 1)",
+        "1/(2*sqrt(x**2 + 1))",
+        "2*x/sqrt(x**2 + 1)"
+      ],
+      "answer": 1,
+      "explanation": "$\\sqrt{u} = u^{1/2}$，$(u^{1/2})' = \\dfrac{1}{2}u^{-1/2}\\cdot u'$。$u = x^{2}+1$，$u' = 2x$，得 $\\dfrac{2x}{2\\sqrt{x^{2}+1}} = \\dfrac{x}{\\sqrt{x^{2}+1}}$。",
+      "verify": {
+        "kind": "deriv",
+        "f": "sqrt(x**2 + 1)",
+        "domain": "all"
+      }
+    },
+    {
+      "id": "C-05",
+      "topic": "power",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "tex": "\\dfrac{d}{dx}\\left(2x + 3\\right)^{5} = ?",
+      "options": [
+        "10\\left(2x + 3\\right)^{4}",
+        "5\\left(2x + 3\\right)^{4}",
+        "2\\left(2x + 3\\right)^{4}",
+        "10\\left(2x + 3\\right)^{5}"
+      ],
+      "exprs": [
+        "10*(2*x + 3)**4",
+        "5*(2*x + 3)**4",
+        "2*(2*x + 3)**4",
+        "10*(2*x + 3)**5"
+      ],
+      "answer": 0,
+      "explanation": "链式法则：外层 $u^{5}$ 求导得 $5u^{4}$，内层 $2x+3$ 求导得 $2$，相乘得 $10(2x+3)^{4}$。",
+      "verify": {
+        "kind": "deriv",
+        "f": "(2*x + 3)**5",
+        "domain": "all"
+      }
+    },
+    {
+      "id": "C-06",
+      "topic": "trig",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "tex": "\\dfrac{d}{dx}\\left(\\cos\\left(3x + 1\\right)\\right) = ?",
+      "options": [
+        "3\\sin\\left(3x + 1\\right)",
+        "-\\sin\\left(3x + 1\\right)",
+        "-3\\cos\\left(3x + 1\\right)",
+        "-3\\sin\\left(3x + 1\\right)"
+      ],
+      "exprs": [
+        "3*sin(3*x + 1)",
+        "-sin(3*x + 1)",
+        "-3*cos(3*x + 1)",
+        "-3*sin(3*x + 1)"
+      ],
+      "answer": 3,
+      "explanation": "$(\\cos u)' = -\\sin u\\cdot u'$。$u = 3x+1$，$u' = 3$，得 $-3\\sin(3x+1)$。",
+      "verify": {
+        "kind": "deriv",
+        "f": "cos(3*x + 1)",
+        "domain": "all"
+      }
+    },
+    {
+      "id": "C-07",
+      "topic": "log",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "tex": "\\dfrac{d}{dx}\\left(\\ln\\left(\\sin x\\right)\\right) = ?",
+      "options": [
+        "\\dfrac{\\cos x}{\\sin^{2}x}",
+        "-\\dfrac{\\cos x}{\\sin x}",
+        "\\dfrac{\\cos x}{\\sin x}",
+        "\\dfrac{1}{\\sin x}"
+      ],
+      "exprs": [
+        "cos(x)/sin(x)**2",
+        "-cos(x)/sin(x)",
+        "cos(x)/sin(x)",
+        "1/sin(x)"
+      ],
+      "answer": 2,
+      "explanation": "链式法则：$u = \\sin x$，$u' = \\cos x$，$(\\ln u)' = \\dfrac{u'}{u} = \\dfrac{\\cos x}{\\sin x}$（也就是 $\\cot x$）。",
+      "verify": {
+        "kind": "deriv",
+        "f": "log(sin(x))",
+        "domain": "all"
+      }
+    },
+    {
+      "id": "C-08",
+      "topic": "exp",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "tex": "\\dfrac{d}{dx}\\left(\\sin\\left(e^{x}\\right)\\right) = ?",
+      "options": [
+        "-e^{x}\\cos\\left(e^{x}\\right)",
+        "e^{x}\\cos\\left(e^{x}\\right)",
+        "\\cos\\left(e^{x}\\right)",
+        "e^{x}\\sin\\left(e^{x}\\right)"
+      ],
+      "exprs": [
+        "-exp(x)*cos(exp(x))",
+        "exp(x)*cos(exp(x))",
+        "cos(exp(x))",
+        "exp(x)*sin(exp(x))"
+      ],
+      "answer": 1,
+      "explanation": "链式法则：外层 $\\sin$ 求导得 $\\cos$，内层 $e^{x}$ 求导还是 $e^{x}$，相乘得 $e^{x}\\cos(e^{x})$。",
+      "verify": {
+        "kind": "deriv",
+        "f": "sin(exp(x))",
+        "domain": "all"
+      }
+    },
+    {
+      "id": "C-09",
+      "topic": "trig",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "tex": "\\dfrac{d}{dx}\\left(x^{2}\\sin x\\right) = ?",
+      "options": [
+        "2x\\sin x + x^{2}\\cos x",
+        "2x\\cos x",
+        "x^{2}\\cos x",
+        "2x\\sin x - x^{2}\\cos x"
+      ],
+      "exprs": [
+        "2*x*sin(x) + x**2*cos(x)",
+        "2*x*cos(x)",
+        "x**2*cos(x)",
+        "2*x*sin(x) - x**2*cos(x)"
+      ],
+      "answer": 0,
+      "explanation": "乘积法则：$u = x^{2}$，$v = \\sin x$，得 $2x\\sin x + x^{2}\\cos x$。",
+      "verify": {
+        "kind": "deriv",
+        "f": "x**2*sin(x)",
+        "domain": "all"
+      }
+    },
+    {
+      "id": "C-10",
+      "topic": "exp",
+      "difficulty": 3,
+      "prompt": "求下列函数的导数：",
+      "tex": "\\dfrac{d}{dx}\\left(e^{x}\\cos x\\right) = ?",
+      "options": [
+        "e^{x}\\left(\\cos x + \\sin x\\right)",
+        "-e^{x}\\sin x",
+        "e^{x}\\cos x",
+        "e^{x}\\left(\\cos x - \\sin x\\right)"
+      ],
+      "exprs": [
+        "exp(x)*(cos(x) + sin(x))",
+        "-exp(x)*sin(x)",
+        "exp(x)*cos(x)",
+        "exp(x)*(cos(x) - sin(x))"
+      ],
+      "answer": 3,
+      "explanation": "乘积法则：$u = e^{x}$，$v = \\cos x$，得 $e^{x}\\cos x + e^{x}(-\\sin x) = e^{x}(\\cos x - \\sin x)$。",
+      "verify": {
+        "kind": "deriv",
+        "f": "exp(x)*cos(x)",
+        "domain": "all"
+      }
+    },
+    {
+      "id": "I-25",
+      "topic": "integral",
+      "difficulty": 3,
+      "prompt": "求下列不定积分：",
+      "tex": "\\int \\cos 3x\\,dx = ?",
+      "options": [
+        "\\sin 3x + C",
+        "-\\dfrac{1}{3}\\sin 3x + C",
+        "\\dfrac{1}{3}\\sin 3x + C",
+        "3\\sin 3x + C"
+      ],
+      "exprs": [
+        "sin(3*x)",
+        "-sin(3*x)/3",
+        "sin(3*x)/3",
+        "3*sin(3*x)"
+      ],
+      "answer": 2,
+      "explanation": "$\\int \\cos kx\\,dx = \\dfrac{1}{k}\\sin kx + C$，$k = 3$ 时是除以 $3$。",
+      "verify": {
+        "kind": "antideriv",
+        "f": "cos(3*x)",
+        "domain": "all"
+      }
+    },
+    {
+      "id": "I-26",
+      "topic": "integral",
+      "difficulty": 3,
+      "prompt": "求下列不定积分：",
+      "tex": "\\int \\left(e^{x} + \\dfrac{1}{x}\\right)dx = ?",
+      "options": [
+        "xe^{x} + \\ln|x| + C",
+        "e^{x} + \\ln|x| + C",
+        "e^{x} - \\ln|x| + C",
+        "e^{x} + \\dfrac{1}{x} + C"
+      ],
+      "exprs": [
+        "x*exp(x) + log(x)",
+        "exp(x) + log(x)",
+        "exp(x) - log(x)",
+        "exp(x) + 1/x"
+      ],
+      "answer": 1,
+      "explanation": "逐项积分：$\\int e^{x}dx = e^{x}$，$\\int \\dfrac{1}{x}dx = \\ln|x|$，合计 $e^{x} + \\ln|x| + C$。",
+      "verify": {
+        "kind": "antideriv",
+        "f": "exp(x) + 1/x",
+        "domain": "positive"
       }
     }
   ]
