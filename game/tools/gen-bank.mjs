@@ -32,16 +32,55 @@ function add({ prefix, topic, difficulty, prompt, tex, options, answer, explanat
     id: nextId(prefix),
     topic,
     difficulty,
-    prompt,
-    tex,
-    options: options.map((o) => o.t),
+    prompt: fixLatex(prompt),
+    tex: fixLatex(tex),
+    options: options.map((o) => fixLatex(o.t)),
     // 概念题没有可机验表达式，exprs 置 null，交由 verify 的 note 人工推导
     exprs: manual ? null : options.map((o) => o.e),
     answer,
-    explanation,
+    explanation: fixLatex(explanation),
     verify,
   });
 }
+
+/**
+ * LaTeX 归一化。
+ *
+ * 起因：批量替换/拼接把 `\pi`、`\int` 写成了单反斜杠，JS 里 `\p`、`\i`
+ * 是无效转义，会被直接吞掉，于是 `\pi` 变成 `pi`——界面上显示成斜体 p、i，
+ * 而 KaTeX 并不报错，之前的检查抓不到。
+ * 这里把「没有反斜杠的已知命令名」补回反斜杠，作为最后一道保险。
+ */
+const LATEX_COMMANDS = [
+  'pi', 'theta', 'alpha', 'beta', 'gamma', 'delta', 'lambda', 'mu', 'sigma', 'omega', 'infty',
+  'frac', 'dfrac', 'cfrac', 'sqrt', 'cdot', 'times', 'div', 'pm',
+  'left', 'right', 'big', 'Big',
+  'sin', 'cos', 'tan', 'cot', 'sec', 'csc',
+  'arcsin', 'arccos', 'arctan', 'arccot',
+  'ln', 'log', 'exp',
+  'int', 'sum', 'prod', 'lim', 'partial',
+  'ne', 'le', 'ge', 'approx', 'equiv',
+  'quad', 'qquad', 'text', 'mathrm', 'operatorname', 'displaystyle',
+  'to', 'rightarrow', 'infty',
+];
+const CMD_RE = new RegExp(
+  '(?<![\\\\A-Za-z])(' + LATEX_COMMANDS.slice().sort((a, b) => b.length - a.length).join('|') + ')(?![A-Za-z])',
+  'g'
+);
+function fixLatex(s) {
+  if (typeof s !== 'string') return s;
+  // 先保护 \operatorname{...} 与 \text{...} 的花括号内容，避免把里面的
+  // 命令名（如 \operatorname{arccot} 里的 arccot）再加一层反斜杠
+  const keep = [];
+  let out = s.replace(/\\(operatorname|text|mathrm)\{[^}]*\}/g, (m) => {
+    keep.push(m);
+    return `\u0000${keep.length - 1}\u0000`;
+  });
+  out = out.replace(CMD_RE, '\\$1');
+  out = out.replace(/\u0000(\d+)\u0000/g, (_, i) => keep[Number(i)]);
+  return out;
+}
+
 
 /** 把选项数组按正确项下标重排，正确答案的位置随题轮换，避免总选 A */
 function rotate(list, k) {
@@ -1622,7 +1661,7 @@ addIntegral({
 // 反三角函数求导（进阶）
 addDeriv({
   prefix: 'A', topic: 'trig', difficulty: 3,
-  tex: '\\dfrac{d}{dx}\\left(\\\\operatorname{arccot} x\\right)', f: 'acot(x)',
+  tex: '\\dfrac{d}{dx}\\left(\\operatorname{arccot} x\\right)', f: 'acot(x)',
   correct: { t: '-\\dfrac{1}{1 + x^{2}}', e: '-1/(1 + x**2)' },
   wrongs: [
     { t: '\\dfrac{1}{1 + x^{2}}', e: '1/(1 + x**2)' },

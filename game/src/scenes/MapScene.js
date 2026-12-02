@@ -347,7 +347,7 @@ export default class MapScene extends Phaser.Scene {
       this.busyMs = (this.busyMs || 0) + delta;
       const panelOpen =
         this.scene.isActive('Panel') || this.scene.isActive('Shop') || this.scene.isActive('Pause');
-      if (this.busyMs > 6000 && !panelOpen) {
+      if (this.busyMs > 2500 && !panelOpen) {
         console.warn('[Map] busy 卡住，已自动解锁');
         this.busy = false;
         this.busyMs = 0;
@@ -635,7 +635,12 @@ export default class MapScene extends Phaser.Scene {
     // 故意不用 fadeOut / fadeIn：淡出回调（camerafadeoutcomplete）一旦丢失，
     // 相机就永久停在全黑，表现为「黑屏且动不了」。改用一次短闪 + 定时切换。
     this.cameras.main.flash(140, 18, 26, 54);
+    const fromArea = this.areaId;
     this.time.delayedCall(150, () => this.switchArea(p.to));
+    // 兜底：定时切换万一没执行（场景被打断），2 秒后自动解锁，绝不把玩家锁死
+    this.time.delayedCall(2000, () => {
+      if (this.busy && this.areaId === fromArea) this.busy = false;
+    });
   }
 
   /**

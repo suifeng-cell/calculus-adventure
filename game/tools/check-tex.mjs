@@ -19,10 +19,28 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'));
 const problems = [];
 const CONTROL = /[\x00-\x08\x0B\x0C\x0E-\x1F]/;
 
+/**
+ * 裸命令检查：`\pi` 被 JS 吃掉反斜杠会变成 `pi`，
+ * KaTeX 仍能「解析成功」（渲染成斜体 p、i），所以必须单独扫。
+ */
+const BARE = [
+  'pi', 'theta', 'alpha', 'beta', 'gamma', 'delta', 'lambda', 'mu', 'sigma', 'omega', 'infty',
+  'frac', 'dfrac', 'cfrac', 'sqrt', 'cdot', 'times', 'div', 'pm',
+  'left', 'right', 'sin', 'cos', 'tan', 'cot', 'sec', 'csc',
+  'arcsin', 'arccos', 'arctan', 'ln', 'log', 'int', 'sum', 'lim', 'partial',
+  'ne', 'le', 'ge', 'approx', 'quad', 'qquad',
+].sort((a, b) => b.length - a.length);
+const BARE_RE = new RegExp('(?<![\\\\A-Za-z])(' + BARE.join('|') + ')(?![A-Za-z])');
+
 function check(label, tex) {
   if (!tex) return;
   if (CONTROL.test(tex)) {
     problems.push(`${label}：含控制字符（多半是 \\f、\\b、\\t 被 JS 当转义吃掉了）`);
+    return;
+  }
+  const bare = BARE_RE.exec(tex);
+  if (bare) {
+    problems.push(`${label}：命令 "${bare[1]}" 前面缺反斜杠（会渲染成斜体字母）　原文 ${String(tex).slice(0, 60)}`);
     return;
   }
   try {

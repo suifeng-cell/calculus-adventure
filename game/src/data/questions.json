@@ -1062,7 +1062,7 @@
       "topic": "defint",
       "difficulty": 2,
       "prompt": "计算下列定积分：",
-      "tex": "\\int_{0}^{\\frac{pi}{2}} \\cos x\\,dx = ?",
+      "tex": "\\int_{0}^{\\frac{\\pi}{2}} \\cos x\\,dx = ?",
       "options": [
         "1",
         "0",
@@ -2105,7 +2105,7 @@
       "topic": "defint",
       "difficulty": 2,
       "prompt": "计算下列定积分：",
-      "tex": "\\int_{0}^{\\frac{pi}{2}} \\sin x\\,dx = ?",
+      "tex": "\\int_{0}^{\\frac{\\pi}{2}} \\sin x\\,dx = ?",
       "options": [
         "0",
         "\\dfrac{1}{2}",
@@ -2787,7 +2787,7 @@
       "topic": "trig",
       "difficulty": 3,
       "prompt": "求下列函数的导数：",
-      "tex": "\\dfrac{d}{dx}\\left(\\\\operatorname{arccot} x\\right) = ?",
+      "tex": "\\dfrac{d}{dx}\\left(\\operatorname{arccot} x\\right) = ?",
       "options": [
         "-\\dfrac{1}{1 + x^{2}}",
         "\\dfrac{1}{1 + x^{2}}",
