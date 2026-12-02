@@ -21,6 +21,13 @@ export default class BattleScene extends Phaser.Scene {
     this.busy = false;
     this.over = false;
     this.logs = [];
+
+    // 这三项必须每场重置！Scene 实例会被复用，
+    // 上一场胜利后 resultShown 若残留为 true，本场击杀时 victory() 会直接返回，
+    // 表现为「结算不出现、继续按钮点了没反应」。
+    this.resultShown = false;
+    this.resultRoot = null;
+    this.lastResult = null;
   }
 
   create() {
@@ -504,7 +511,8 @@ export default class BattleScene extends Phaser.Scene {
   // ─────────────────────────── 结算 ───────────────────────────
 
   victory() {
-    if (this.resultShown) return;
+    // 面板已经显示就不重复发奖；若标记为已显示但面板不在（异常状态），重建面板兜底
+    if (this.resultShown && this.resultRoot) return;
     this.resultShown = true;
     this.quizOpen = false;
     if (this.quizRoot) {
