@@ -18,11 +18,11 @@ function defaults() {
     gold: 0,
     fragments: 0,
     area: 'village',
-    unlocked: { village: true, forest: true, ruins: false },
+    unlocked: { village: true, forest: true, ruins: false, mountains: false },
     skills: { power: true, trig: false, integral: false },
     quest: { talkedScholar: false, forestKills: 0, scholarReward: false, metTraveler: false },
     stats: { kills: 0, battles: 0, correct: 0, wrong: 0, streak: 0, bestStreak: 0, answered: 0 },
-    flags: { forestBossDefeated: false, ruinsBossDefeated: false, cleared: false },
+    flags: { forestBossDefeated: false, ruinsBossDefeated: false, mountainsCleared: false, cleared: false },
     // 商店系统（v1.0）
     inventory: { potion: 0, charm: 0 },
     upgrades: { dmg: 0, maxHp: 0 },

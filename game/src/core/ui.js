@@ -227,26 +227,75 @@ export function makeBar(scene, opts) {
   };
 }
 
-/** 屏幕中央飘字提示 */
+/** 屏幕中央飘字提示：带底板、停留更久、同一场景同时只显示一条 */
 export function toast(scene, str, opts = {}) {
-  const { color = COLORS.text, size = 20, y = null, duration = 1200, depth = 900 } = opts;
-  const cam = scene.cameras.main;
+  const {
+    color = COLORS.text,
+    size = 20,
+    y = null,
+    duration = 2200,
+    depth = 900,
+    hold = false,
+  } = opts;
+
+  // 先把上一条撤掉，避免多条叠在一起看不清
+  if (scene.__toast) {
+    try {
+      scene.__toast.destroy(true);
+    } catch {
+      /* ignore */
+    }
+    scene.__toast = null;
+  }
+
   const cx = scene.scale.width / 2;
-  const cy = y == null ? scene.scale.height * 0.42 : y;
-  const t = scene.add
-    .text(cx, cy, str, textStyle(size, color, { fontStyle: 'bold' }))
-    .setOrigin(0.5)
-    .setDepth(depth)
-    .setScrollFactor(0);
+  const cy = y == null ? scene.scale.height * 0.4 : y;
+
+  const text = scene.add
+    .text(0, 0, str, {
+      fontFamily: FONT,
+      fontSize: `${size}px`,
+      color,
+      align: 'center',
+      wordWrap: { width: Math.min(scene.scale.width - 60, 620) },
+    })
+    .setOrigin(0.5);
+
+  // 底板尺寸跟着文字走
+  const padX = 18;
+  const padY = 10;
+  const w = Math.max(140, text.width + padX * 2);
+  const h = text.height + padY * 2;
+  const bg = scene.add.graphics();
+  bg.fillStyle(0x05070f, 0.82);
+  bg.fillRect(-w / 2, -h / 2, w, h);
+  bg.lineStyle(2, COLORS.borderSoft, 1);
+  bg.strokeRect(-w / 2 + 1, -h / 2 + 1, w - 2, h - 2);
+
+  const box = scene.add.container(cx, cy, [bg, text]).setDepth(depth).setScrollFactor(0);
+  scene.__toast = box;
+
   scene.tweens.add({
-    targets: t,
-    y: cy - 44,
-    alpha: 0,
-    duration,
-    ease: 'Cubic.easeOut',
-    onComplete: () => t.destroy(),
+    targets: box,
+    alpha: 1,
+    duration: 1,
   });
-  return t;
+
+  if (!hold) {
+    scene.tweens.add({
+      targets: box,
+      y: cy - 26,
+      alpha: 0,
+      delay: duration,
+      duration: 420,
+      ease: 'Cubic.easeIn',
+      onComplete: () => {
+        if (scene.__toast === box) scene.__toast = null;
+        box.destroy(true);
+      },
+    });
+  }
+  return box;
 }
 
 /** 当前屏幕是否竖屏 */

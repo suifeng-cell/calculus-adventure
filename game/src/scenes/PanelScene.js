@@ -147,7 +147,7 @@ export default class PanelScene extends Phaser.Scene {
         '已解锁区域',
         Object.entries(d.unlocked)
           .filter(([, v]) => v)
-          .map(([k]) => ({ village: '初始村庄', forest: '导数森林', ruins: '积分遗迹' }[k]))
+          .map(([k]) => ({ village: '初始村庄', forest: '导数森林', ruins: '积分遗迹', mountains: '极限山脉' }[k]))
           .join('、'),
         '在森林击败 4 只怪物可开启积分遗迹',
       ],

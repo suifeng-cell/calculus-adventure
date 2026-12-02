@@ -3,6 +3,7 @@ import { MONSTERS } from '../data/monsters.js';
 import { SKILLS, SKILL_LIST, skillDamage, skillHeal } from '../data/skills.js';
 import { drawQuestion, TOPIC_LABELS, ALL_TOPICS } from '../data/questionBank.js';
 import { GameState } from '../core/state.js';
+import { Runtime } from '../core/runtime.js';
 import { COLORS, FONT, MATH_FONT, panel, makeButton, makeBar, toast, textStyle, fitSize } from '../core/ui.js';
 import { createQuizOverlay } from '../ui/QuizOverlay.js';
 import { sfx } from '../core/audio.js';
@@ -14,6 +15,7 @@ export default class BattleScene extends Phaser.Scene {
 
   init(data) {
     this.areaId = data.areaId;
+    this.monsterIndex = data.monsterIndex;
     this.def = MONSTERS[data.monsterId] || MONSTERS.slime;
     this.monster = { def: this.def, hp: this.def.hp, maxHp: this.def.hp };
     this.quizOpen = false;
@@ -499,19 +501,31 @@ export default class BattleScene extends Phaser.Scene {
     d.stats.kills += 1;
     d.stats.battles += 1;
     d.fragments += 1;
+    // 标记这只怪本次进入区域已击败，返回地图后不再出现
+    Runtime.markDefeated(this.areaId, this.monsterIndex);
     this.addGold(def.gold);
     const levels = GameState.addXp(def.xp);
 
-    let unlockedArea = false;
+    let unlockedArea = null;
     if (this.areaId === 'forest') {
       d.quest.forestKills += 1;
       if (d.quest.forestKills >= 4 && !d.unlocked.ruins) {
         d.unlocked.ruins = true;
-        unlockedArea = true;
+        unlockedArea = '积分遗迹';
       }
     }
     if (def.isBoss) {
-      if (this.areaId === 'ruins') d.flags.ruinsBossDefeated = true;
+      if (this.areaId === 'ruins') {
+        d.flags.ruinsBossDefeated = true;
+        if (!d.unlocked.mountains) {
+          d.unlocked.mountains = true;
+          unlockedArea = '极限山脉';
+        }
+      }
+      if (this.areaId === 'mountains') {
+        d.flags.mountainsCleared = true;
+        d.flags.cleared = true;
+      }
     }
     GameState.refreshSkillUnlocks();
     GameState.save();
@@ -524,15 +538,13 @@ export default class BattleScene extends Phaser.Scene {
         `${def.name} 已被击败`,
         `经验 +${def.xp}　金币 +${def.gold}　公式残页 +1`,
         ...(levels.length ? [`等级提升到 Lv.${d.level}，生命上限 +${12 * levels.length}`] : []),
-        ...(unlockedArea ? ['新区域开启：积分遗迹'] : []),
+        ...(unlockedArea ? [`新区域开启：${unlockedArea}`] : []),
       ],
       onDone: () => {
-        if (d.flags.ruinsBossDefeated && !d.flags.cleared) {
-          d.flags.cleared = true;
-          GameState.save();
+        if (d.flags.cleared) {
           this.scene.start('Ending');
         } else {
-          this.scene.start('Map', { areaId: this.areaId });
+          this.scene.start('Map', { areaId: this.areaId, fromBattle: true });
         }
       },
     });

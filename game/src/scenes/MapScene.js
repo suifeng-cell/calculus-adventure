@@ -3,6 +3,7 @@ import { TILE, PX, TEX, tileTextureFor } from '../core/art.js';
 import { isBlockedChar, getArea } from '../data/areas.js';
 import { MONSTERS } from '../data/monsters.js';
 import { GameState } from '../core/state.js';
+import { Runtime } from '../core/runtime.js';
 import { COLORS, FONT, toast, fitSize } from '../core/ui.js';
 import { sfx } from '../core/audio.js';
 
@@ -14,6 +15,7 @@ export default class MapScene extends Phaser.Scene {
   init(data) {
     this.areaId = (data && data.areaId) || GameState.data.area || 'village';
     if (!GameState.isUnlocked(this.areaId)) this.areaId = 'village';
+    this.fromBattle = !!(data && data.fromBattle);
   }
 
   create() {
@@ -25,6 +27,10 @@ export default class MapScene extends Phaser.Scene {
     this.rows = this.area.rows;
     this.ts = TILE * PX;
     this.isTouch = this.sys.game.device.input.touch;
+
+    // 从战斗回来：站回原位；从传送点进来：怪物重生
+    this.returnPos = Runtime.takeReturn(this.areaId);
+    if (!this.fromBattle && !this.returnPos) Runtime.resetArea(this.areaId);
 
     this.buildWorld();
     this.buildPlayer();
@@ -51,14 +57,10 @@ export default class MapScene extends Phaser.Scene {
 
     // 入场提示（走 Hud 场景，避免被主相机 zoom 放大）
     this.time.delayedCall(140, () => {
-      this.hudToast(this.area.name, { size: fitSize(this, 24, 16, 28), color: COLORS.accentText, duration: 1600 });
-      this.time.delayedCall(320, () => {
-        this.hudToast(this.area.subtitle, {
-          size: 14,
-          color: COLORS.textDim,
-          duration: 1800,
-          y: this.scale.height * 0.5,
-        });
+      this.hudToast(`${this.area.name}\n${this.area.subtitle}`, {
+        size: fitSize(this, 22, 15, 26),
+        color: COLORS.accentText,
+        duration: 2000,
       });
     });
   }
@@ -84,7 +86,7 @@ export default class MapScene extends Phaser.Scene {
         const key =
           ch === 'H' && (y === 0 || this.rows[y - 1][x] !== 'H')
             ? TEX.houseRoof
-            : tileTextureFor(ch, x, y);
+            : tileTextureFor(ch, x, y, this.area.theme);
         const img = this.add
           .image(x * ts + ts / 2, y * ts + ts / 2, key)
           .setScale(PX)
@@ -107,13 +109,14 @@ export default class MapScene extends Phaser.Scene {
   buildPlayer() {
     const ts = this.ts;
     const sp = this.area.spawn;
-    const x = sp.x * ts + ts / 2;
-    const y = (sp.y + 1) * ts - 2;
+    // 从战斗返回时站回原位，避免每次打完都被弹回出生点
+    const px = this.returnPos ? this.returnPos.x : sp.x * ts + ts / 2;
+    const py = this.returnPos ? this.returnPos.y : (sp.y + 1) * ts - 2;
     this.player = this.add
-      .image(x, y, 'hero_down_0')
+      .image(px, py, 'hero_down_0')
       .setOrigin(0.5, 1)
       .setScale(PX)
-      .setDepth(y);
+      .setDepth(py);
     this.facing = 'down';
     this.walkFrame = 0;
     this.walkTimer = 0;
@@ -125,10 +128,12 @@ export default class MapScene extends Phaser.Scene {
     this.monsters = [];
     this.npcs = [];
 
-    for (const m of this.area.monsters) {
+    for (const [index, m] of this.area.monsters.entries()) {
       const def = MONSTERS[m.type];
       if (!def) continue;
       if (def.isBoss && GameState.data.flags.ruinsBossDefeated) continue;
+      // 本次进入区域已经打赢的怪不再出现
+      if (Runtime.isDefeated(this.areaId, index)) continue;
       const x = m.x * ts + ts / 2;
       const y = (m.y + 1) * ts - 2;
       const scale = def.isBoss ? PX * 1.6 : PX;
@@ -141,7 +146,7 @@ export default class MapScene extends Phaser.Scene {
         repeat: -1,
         ease: 'Sine.easeInOut',
       });
-      this.monsters.push({ def, spr, x, y, data: m, engaged: false });
+      this.monsters.push({ def, spr, x, y, data: m, index, engaged: false });
     }
 
     for (const n of this.area.npcs) {
@@ -363,6 +368,8 @@ export default class MapScene extends Phaser.Scene {
 
   startBattle(m) {
     this.busy = true;
+    // 记住战斗位置与怪物下标：赢了回到原地，这只怪也不再出现
+    Runtime.setReturn(this.areaId, this.player.x, this.player.y);
     sfx.encounter();
     this.cameras.main.flash(180, 30, 40, 80);
     this.cameras.main.shake(180, 0.006);
@@ -370,7 +377,7 @@ export default class MapScene extends Phaser.Scene {
       this.scene.start('Battle', {
         monsterId: m.def.id,
         areaId: this.areaId,
-        monsterRef: m.data,
+        monsterIndex: m.index,
       });
     });
   }
@@ -378,10 +385,11 @@ export default class MapScene extends Phaser.Scene {
   usePortal(p) {
     if (!GameState.isUnlocked(p.to)) {
       this.busy = true;
-      const need = '在导数森林击败 4 只怪物';
-      this.hudToast(`「${p.label}」尚未开启`, { size: 17, color: COLORS.badText });
-      this.time.delayedCall(500, () => {
-        this.hudToast(`开启条件：${need}`, { size: 13, color: COLORS.textDim, y: this.scale.height * 0.5 });
+      const need = p.need || '继续推进主线';
+      this.hudToast(`「${p.label}」暂时过不去\n开启条件：${need}`, {
+        size: fitSize(this, 17, 13, 19),
+        color: COLORS.badText,
+        duration: 3200,
       });
       this.time.delayedCall(900, () => {
         this.busy = false;

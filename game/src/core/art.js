@@ -1,466 +1,846 @@
 /**
- * 程序化像素美术。
+ * 程序化像素美术 v2
  *
- * 所有贴图都在运行时用 Graphics 逐像素绘制，再 generateTexture 成贴图，
- * 不引入任何外部图片素材，也不用渐变 —— 保持低分辨率、硬边缘的像素观感。
+ * 和 v1 的区别：
+ * v1 是手工摆方块，形状硬、没有明暗；
+ * v2 改成「先把形状光栅化到 16×16 像素网格，再自动描边 + 双色明暗」，
+ * 角色有轮廓、有光源方向（左上亮右下暗），体型是圆头 + 梯形躯干。
+ *
+ * 依旧是纯代码绘制，不引入任何外部图片。
  */
 
 export const TILE = 16;
-export const PX = 2; // 屏幕上 1 像素 = 2 个画布像素
+export const PX = 2;
 
 const C = {
-  ink: 0x14182e,
-  inkSoft: 0x232a4a,
-  hair: 0x5f3a22,
-  hairDark: 0x452a18,
-  skin: 0xf2c9a0,
-  skinDark: 0xd9a877,
-  cloth: 0x4a7fd4,
-  clothLight: 0x7fb0f0,
-  clothDark: 0x2f5aa0,
+  ink: 0x171b2e,
+  hair: 0x4a3524,
+  hairHi: 0x6b4f35,
+  skin: 0xf6d2b0,
+  skinShade: 0xdcae87,
+  eye: 0x212840,
+  cloth: 0x3f6fc4,
+  clothHi: 0x6295e4,
+  clothShade: 0x2c519a,
+  belt: 0x6b4a2e,
+  beltHi: 0x8a6442,
   pants: 0x2b3a66,
   boot: 0x33241a,
-  eye: 0x1a1a2e,
-  grass: 0x4f8f52,
-  grassDark: 0x437a46,
-  grassLight: 0x5ba05e,
-  flower: 0xe8c15a,
-  path: 0x9c7f57,
-  pathDark: 0x866a47,
-  water: 0x2f5f9e,
-  waterLight: 0x4a82c4,
-  tree: 0x2f6b3a,
-  treeDark: 0x25532e,
-  treeLight: 0x3d8449,
-  stone: 0x6f7390,
-  stoneDark: 0x5a5e7a,
-  stoneLight: 0x8b90ad,
-  floor: 0x54587a,
-  floorDark: 0x484c6c,
-  wall: 0x6a6e90,
-  wallDark: 0x565a7a,
-  wood: 0x7a5636,
-  woodDark: 0x5e4028,
-  door: 0x4a3524,
-  portal: 0x6fa8ff,
-  portalDark: 0x2f5aa0,
-  slime: 0x5fb86b,
-  slimeDark: 0x3f8f4b,
-  slimeLight: 0x8fe08f,
-  wolf: 0x8a7f9e,
-  wolfDark: 0x655c7a,
-  ghost: 0xa9b8e8,
-  ghostDark: 0x7d8ec4,
-  golem: 0x9a8163,
-  golemDark: 0x7a654b,
-  boss: 0xb84a5a,
-  bossDark: 0x8a2f3f,
   gold: 0xe8c15a,
-  robe: 0x6b5aa0,
-  robeLight: 0x8a77c4,
   white: 0xf2f4ff,
+
+  grass: 0x4f8f52,
+  grassHi: 0x63a866,
+  grassShade: 0x3f7444,
+  grassDark: 0x35603a,
+  path: 0xa8895d,
+  pathHi: 0xc0a077,
+  pathShade: 0x8a6d47,
+  water: 0x2f5f9e,
+  waterHi: 0x4a86c8,
+  waterFoam: 0x9dc4ef,
+  tree: 0x2f6b3a,
+  treeHi2: 0x469151,
+  treeShade: 0x25532e,
+  trunk: 0x5e4028,
+  trunkHi: 0x7a5636,
+  stone: 0x6f7390,
+  stoneHi: 0x8b90ad,
+  stoneShade: 0x565a7a,
+  floor: 0x54587a,
+  floorHi: 0x6a6f95,
+  floorShade: 0x44486a,
+  wall: 0x6a6e90,
+  wallHi: 0x8489ad,
+  wallShade: 0x52567a,
+  wood: 0x7a5636,
+  woodHi: 0x966c46,
+  woodShade: 0x5b3f26,
+  roof: 0x6b3b32,
+  roofHi: 0x8a4f42,
+  roofShade: 0x51291f,
+  portal: 0x6fa8ff,
+  portalHi: 0xa8ccff,
+  portalShade: 0x2f5aa0,
+  slime: 0x5fb86b,
+  slimeHi: 0x8fe08f,
+  slimeShade: 0x3f8f4b,
+  wolf: 0x8a7f9e,
+  wolfHi: 0xa89dbb,
+  wolfShade: 0x655c7a,
+  ghost: 0xa9b8e8,
+  ghostHi: 0xd0dcf5,
+  ghostShade: 0x7d8ec4,
+  golem: 0x9a8163,
+  golemHi: 0xb59a78,
+  golemShade: 0x7a654b,
+  boss: 0xb84a5a,
+  bossHi: 0xd46a78,
+  bossShade: 0x8a2f3f,
+  robe: 0x6b5aa0,
+  robeHi: 0x8a77c4,
+  robeShade: 0x4f4279,
 };
 
-function draw(g, key, w, h, fn) {
-  g.clear();
-  fn(g);
-  g.generateTexture(key, w, h);
-}
+// ─────────────────────────── 像素画布 ───────────────────────────
 
-const rect = (g, color, x, y, w = 1, h = 1) => {
-  g.fillStyle(color, 1);
-  g.fillRect(x, y, w, h);
-};
-
-// ─────────────────────────── 地形 ───────────────────────────
-
-function tileGrass(g, variant = 0) {
-  rect(g, C.grass, 0, 0, TILE, TILE);
-  // 杂色草叶
-  const seeds = variant === 0
-    ? [[2, 3], [7, 1], [11, 6], [4, 10], [13, 12], [8, 13]]
-    : [[5, 2], [1, 7], [9, 9], [12, 3], [3, 13], [14, 8]];
-  for (const [x, y] of seeds) {
-    rect(g, C.grassDark, x, y, 2, 1);
+class Pix {
+  constructor(w, h) {
+    this.w = w;
+    this.h = h;
+    this.px = new Array(w * h).fill(0);
   }
-  for (const [x, y] of seeds.slice(0, 3)) {
-    rect(g, C.grassLight, x, y + 1, 1, 1);
+  idx(x, y) {
+    return y * this.w + x;
   }
-}
-
-function tileFlower(g) {
-  tileGrass(g, 1);
-  const flowers = [[3, 4], [11, 8], [6, 12]];
-  for (const [x, y] of flowers) {
-    rect(g, C.flower, x, y, 2, 2);
-    rect(g, 0xf0e0a0, x, y, 1, 1);
+  inside(x, y) {
+    return x >= 0 && y >= 0 && x < this.w && y < this.h;
   }
-}
-
-function tilePath(g) {
-  rect(g, C.path, 0, 0, TILE, TILE);
-  const dots = [[1, 2], [6, 5], [11, 1], [3, 9], [13, 7], [8, 12], [4, 14]];
-  for (const [x, y] of dots) rect(g, C.pathDark, x, y, 2, 1);
-  rect(g, 0xb09670, 9, 4, 1, 1);
-}
-
-function tileWater(g) {
-  rect(g, C.water, 0, 0, TILE, TILE);
-  for (let y = 2; y < TILE; y += 5) {
-    rect(g, C.waterLight, 2, y, 6, 1);
-    rect(g, C.waterLight, 9, y + 2, 5, 1);
+  set(x, y, color) {
+    if (!this.inside(x, y)) return;
+    this.px[this.idx(x, y)] = color;
   }
-}
-
-function tileTree(g) {
-  // 草地底 + 深色阴影
-  rect(g, C.grass, 0, 0, TILE, TILE);
-  rect(g, C.grassDark, 2, 13, 12, 2);
-  // 树干
-  rect(g, C.woodDark, 7, 10, 2, 5);
-  // 树冠（分层硬边）
-  rect(g, C.treeDark, 3, 3, 10, 8);
-  rect(g, C.tree, 2, 4, 12, 6);
-  rect(g, C.tree, 4, 2, 8, 2);
-  rect(g, C.treeLight, 4, 4, 4, 3);
-  rect(g, C.treeLight, 9, 3, 3, 2);
-  rect(g, C.treeDark, 2, 9, 12, 2);
-}
-
-function tileRock(g) {
-  rect(g, C.grass, 0, 0, TILE, TILE);
-  rect(g, C.stoneDark, 3, 6, 10, 7);
-  rect(g, C.stone, 4, 5, 8, 7);
-  rect(g, C.stoneLight, 5, 6, 3, 2);
-  rect(g, C.stoneDark, 9, 9, 3, 2);
-}
-
-function tileFloor(g) {
-  rect(g, C.floor, 0, 0, TILE, TILE);
-  rect(g, C.floorDark, 0, 7, TILE, 1);
-  rect(g, C.floorDark, 7, 0, 1, 7);
-  rect(g, C.floorDark, 11, 8, 1, 8);
-  rect(g, 0x60648a, 1, 1, 3, 3);
-}
-
-function tileWall(g) {
-  rect(g, C.wallDark, 0, 0, TILE, TILE);
-  // 砖块
-  rect(g, C.wall, 1, 1, 6, 5);
-  rect(g, C.wall, 9, 1, 6, 5);
-  rect(g, C.wall, 1, 8, 4, 6);
-  rect(g, C.wall, 6, 8, 9, 6);
-  rect(g, C.stoneLight, 1, 1, 6, 1);
-  rect(g, C.stoneLight, 9, 1, 6, 1);
-  rect(g, C.stoneLight, 1, 8, 4, 1);
-}
-
-function tileHouse(g) {
-  rect(g, C.woodDark, 0, 0, TILE, TILE);
-  rect(g, C.wood, 1, 1, 14, 14);
-  for (let y = 4; y < 15; y += 4) rect(g, C.woodDark, 1, y, 14, 1);
-  rect(g, 0x8a6442, 3, 2, 9, 1);
-}
-
-function tileHouseRoof(g) {
-  rect(g, 0x4a2f1e, 0, 0, TILE, TILE);
-  rect(g, 0x6b4529, 1, 4, 14, 12);
-  // 瓦片横纹
-  for (let y = 5; y < 16; y += 3) rect(g, 0x4a2f1e, 1, y, 14, 1);
-  rect(g, 0x8a5c3a, 1, 4, 14, 1);
-  rect(g, 0x2f1d12, 1, 0, 14, 3);
-}
-
-function tileDoor(g) {
-  rect(g, C.woodDark, 0, 0, TILE, TILE);
-  rect(g, C.door, 2, 2, 12, 14);
-  rect(g, C.wood, 3, 3, 10, 12);
-  rect(g, C.woodDark, 3, 9, 10, 1);
-  rect(g, 0xe8c15a, 11, 8, 1, 2);
-}
-
-function tilePortal(g, frame) {
-  rect(g, C.grassDark, 0, 0, TILE, TILE);
-  const inset = frame === 0 ? 2 : 3;
-  rect(g, C.portalDark, inset, inset, TILE - inset * 2, TILE - inset * 2);
-  rect(g, C.portal, inset + 1, inset + 1, TILE - inset * 2 - 2, TILE - inset * 2 - 2);
-  if (frame === 0) {
-    rect(g, C.white, 5, 5, 6, 1);
-    rect(g, C.white, 7, 4, 2, 8);
-  } else {
-    rect(g, C.white, 4, 7, 8, 2);
-    rect(g, C.white, 7, 4, 2, 8);
+  get(x, y) {
+    if (!this.inside(x, y)) return 0;
+    return this.px[this.idx(x, y)];
+  }
+  rect(x, y, w, h, color) {
+    for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) this.set(x + dx, y + dy, color);
+  }
+  /** 竖向渐变矩形：上半 colorTop，下半 colorBottom */
+  rectGrad(x, y, w, h, colorTop, colorBottom) {
+    for (let dy = 0; dy < h; dy++) {
+      const c = dy < h / 2 ? colorTop : colorBottom;
+      for (let dx = 0; dx < w; dx++) this.set(x + dx, y + dy, c);
+    }
+  }
+  ellipse(cx, cy, rx, ry, color) {
+    for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
+      for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+        const nx = (x - cx) / rx;
+        const ny = (y - cy) / ry;
+        if (nx * nx + ny * ny <= 1.02) this.set(x, y, color);
+      }
+    }
+  }
+  /** 圆顶：只画上半椭圆，用于史莱姆、大头 */
+  dome(cx, cy, rx, ry, color) {
+    for (let y = Math.floor(cy - ry); y <= cy; y++) {
+      for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+        const nx = (x - cx) / rx;
+        const ny = (y - cy) / ry;
+        if (nx * nx + ny * ny <= 1.02) this.set(x, y, color);
+      }
+    }
+  }
+  /** 把与透明像素相邻的边缘像素染成描边色 */
+  outline(color) {
+    const marks = [];
+    for (let y = 0; y < this.h; y++) {
+      for (let x = 0; x < this.w; x++) {
+        if (this.get(x, y) !== 0) continue;
+        const near =
+          this.get(x - 1, y) ||
+          this.get(x + 1, y) ||
+          this.get(x, y - 1) ||
+          this.get(x, y + 1);
+        if (near && near !== color) marks.push([x, y]);
+      }
+    }
+    for (const [x, y] of marks) this.set(x, y, color);
+  }
+  line(x0, y0, x1, y1, color) {
+    let dx = Math.abs(x1 - x0);
+    let dy = Math.abs(y1 - y0);
+    let sx = x0 < x1 ? 1 : -1;
+    let sy = y0 < y1 ? 1 : -1;
+    let err = dx - dy;
+    for (;;) {
+      this.set(x0, y0, color);
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * err;
+      if (e2 > -dy) {
+        err -= dy;
+        x0 += sx;
+      }
+      if (e2 < dx) {
+        err += dx;
+        y0 += sy;
+      }
+    }
+  }
+  toTexture(g, key) {
+    g.clear();
+    for (let y = 0; y < this.h; y++) {
+      for (let x = 0; x < this.w; x++) {
+        const c = this.px[this.idx(x, y)];
+        if (!c) continue;
+        g.fillStyle(c, 1);
+        g.fillRect(x, y, 1, 1);
+      }
+    }
+    g.generateTexture(key, this.w, this.h);
   }
 }
 
-// ─────────────────────────── 角色 ───────────────────────────
+// ─────────────────────────── 主角 ───────────────────────────
 
-function drawHero(g, dir, frame) {
-  g.clear();
-  const cx = 8;
+function drawHero(dir, frame) {
+  const p = new Pix(16, 16);
+  const stepA = frame === 1 ? 1 : 0;
+
   // 影子
-  rect(g, 0x2a2f4a, cx - 4, 14, 8, 1);
+  p.ellipse(8, 14.5, 4, 1, 0x2a2f4a);
 
-  // 腿（行走时交替）
-  const legOffset = frame === 0 ? 0 : 1;
-  rect(g, C.pants, cx - 3, 11 - legOffset, 2, 4);
-  rect(g, C.pants, cx + 1, 11 - (1 - legOffset), 2, 4);
-  rect(g, C.boot, cx - 4, 14 - legOffset, 3, 1);
-  rect(g, C.boot, cx + 1, 14 - (1 - legOffset), 3, 1);
+  // 腿 + 靴
+  p.rect(5, 11, 2, 3 - stepA, C.pants);
+  p.rect(9, 11, 2, 3 - (1 - stepA), C.pants);
+  p.rect(5, 13 - stepA, 2, 1, C.boot);
+  p.rect(9, 13 - (1 - stepA), 2, 1, C.boot);
+  p.rect(4, 14 - stepA, 3, 1, C.boot);
+  p.rect(9, 14 - (1 - stepA), 3, 1, C.boot);
 
-  // 身体
-  rect(g, C.ink, cx - 4, 6, 8, 6);
-  rect(g, C.cloth, cx - 3, 7, 6, 5);
-  rect(g, C.clothLight, cx - 3, 7, 6, 1);
-  rect(g, C.clothDark, cx - 3, 10, 6, 1);
+  // 躯干（梯形：肩膀宽、下摆略收）
+  p.rect(4, 8, 8, 4, C.cloth);
+  p.rect(5, 7, 6, 1, C.cloth);
+  p.rect(4, 11, 8, 1, C.clothShade);
+  // 领口
+  p.rect(6, 7, 4, 1, C.clothHi);
+  // 腰带
+  p.rect(4, 10, 8, 1, C.belt);
+  p.rect(7, 10, 2, 1, C.gold);
+  // 手臂
+  p.rect(3, 8, 1, 3, C.cloth);
+  p.rect(12, 8, 1, 3, C.clothShade);
 
   // 头
-  rect(g, C.ink, cx - 4, 1, 8, 6);
-  rect(g, C.skin, cx - 3, 2, 6, 4);
+  p.ellipse(8, 5, 4.2, 4, C.skin);
+  p.rect(4, 6, 8, 1, C.skinShade);
 
   if (dir === 'up') {
-    // 背面：整块头发
-    rect(g, C.hair, cx - 4, 1, 8, 5);
-    rect(g, C.hairDark, cx - 4, 4, 8, 2);
+    p.ellipse(8, 4.2, 4.2, 3.6, C.hair);
+    p.rect(4, 5, 8, 2, C.hair);
+    p.rect(5, 4, 3, 1, C.hairHi);
   } else {
-    // 正面 / 侧面：头发 + 眼睛
-    rect(g, C.hair, cx - 4, 0, 8, 3);
-    rect(g, C.hairDark, cx - 4, 2, 3, 1);
-    rect(g, C.hairDark, cx + 1, 2, 3, 1);
+    // 头发：顶部帽子状 + 两侧鬓角
+    p.ellipse(8, 3.6, 4.3, 3.4, C.hair);
+    p.rect(4, 2, 8, 2, C.hair);
+    p.rect(4, 3, 1, 3, C.hair);
+    p.rect(11, 3, 1, 3, C.hair);
+    p.rect(5, 2, 3, 1, C.hairHi);
+    p.rect(9, 3, 2, 1, C.hairHi);
     if (dir === 'side') {
-      rect(g, C.eye, cx + 1, 3, 1, 2);
-      rect(g, C.skinDark, cx + 3, 4, 1, 1);
+      p.set(10, 5, C.eye);
+      p.set(11, 5, C.eye);
+      p.set(12, 6, C.skinShade);
     } else {
-      rect(g, C.eye, cx - 2, 3, 1, 2);
-      rect(g, C.eye, cx + 1, 3, 1, 2);
-      rect(g, C.skinDark, cx, 5, 2, 1);
+      p.set(6, 5, C.eye);
+      p.set(10, 5, C.eye);
+      p.set(7, 7, C.skinShade);
+      p.set(8, 7, C.skinShade);
+      p.set(9, 7, C.skinShade);
     }
   }
 
+  p.outline(C.ink);
+  return p;
+}
+
+// ─────────────────────────── 怪物 ───────────────────────────
+
+function drawSlime(frame) {
+  const p = new Pix(16, 16);
+  const squash = frame === 1 ? 1 : 0;
+  p.ellipse(8, 14.5, 5, 1, 0x2a2f4a);
+  // 身体：圆顶 + 底部
+  p.dome(8, 12 + squash, 6, 6 - squash, C.slime);
+  p.rect(2, 12 + squash, 12, 2, C.slime);
+  // 高光
+  p.ellipse(5.5, 8 + squash, 2, 1.4, C.slimeHi);
+  p.set(4, 7 + squash, C.slimeHi);
+  // 底部阴影
+  p.rect(3, 13 + squash, 10, 1, C.slimeShade);
+  // 眼睛
+  p.rect(5, 9 + squash, 2, 2, C.ink);
+  p.rect(9, 9 + squash, 2, 2, C.ink);
+  p.set(5, 9 + squash, C.white);
+  p.set(9, 9 + squash, C.white);
+  // 嘴
+  p.rect(7, 12 + squash, 2, 1, C.slimeShade);
+  p.outline(C.ink);
+  return p;
+}
+
+function drawWolf(frame) {
+  const p = new Pix(16, 16);
+  const bob = frame === 1 ? 1 : 0;
+  p.ellipse(8, 14.5, 6, 1, 0x2a2f4a);
+  // 身体
+  p.ellipse(6, 9, 4.5, 3, C.wolf);
+  p.rect(2, 8, 8, 3, C.wolf);
+  // 背脊高光
+  p.rect(3, 6, 6, 1, C.wolfHi);
+  // 尾巴
+  p.rect(0, 6 + bob, 2, 2, C.wolfShade);
+  p.rect(0, 5 + bob, 1, 1, C.wolfShade);
+  // 头
+  p.ellipse(11.5, 6, 3.4, 3, C.wolf);
+  // 耳朵
+  p.rect(9, 1, 2, 3, C.wolfShade);
+  p.rect(13, 1, 2, 3, C.wolfShade);
+  p.set(10, 2, C.wolf);
+  p.set(13, 2, C.wolf);
+  // 口鼻
+  p.rect(12, 7, 3, 2, C.wolf);
+  p.rect(13, 8, 2, 1, C.wolfShade);
+  // 眼睛
+  p.rect(10, 5, 1, 1, 0xf0d585);
+  p.rect(13, 5, 1, 1, 0xf0d585);
+  // 腿
+  p.rect(3, 11, 2, 2 + bob, C.wolfShade);
+  p.rect(8, 11, 2, 2 + (1 - bob), C.wolfShade);
+  p.outline(C.ink);
+  return p;
+}
+
+function drawGhost(frame) {
+  const p = new Pix(16, 16);
+  const bob = frame === 1 ? 1 : 0;
+  // 身体：圆顶 + 波浪下摆
+  p.dome(8, 7 + bob, 5, 5, C.ghost);
+  p.rect(3, 7 + bob, 10, 5, C.ghost);
+  p.rect(3, 12 + bob, 2, 2, C.ghost);
+  p.rect(6, 12 + bob, 2, 2, C.ghost);
+  p.rect(9, 12 + bob, 2, 2, C.ghost);
+  p.rect(11, 12 + bob, 2, 1, C.ghost);
+  // 高光
+  p.ellipse(6, 5 + bob, 2, 1.6, C.ghostHi);
+  // 底部阴影
+  p.rect(4, 10 + bob, 8, 1, C.ghostShade);
+  // 眼睛（空洞）
+  p.rect(5, 7 + bob, 2, 3, C.ink);
+  p.rect(9, 7 + bob, 2, 3, C.ink);
+  p.set(5, 7 + bob, C.ghostHi);
+  p.set(9, 7 + bob, C.ghostHi);
+  // 身上的积分号
+  p.set(8, 11 + bob, C.ghostHi);
+  p.set(8, 12 + bob, C.ghostHi);
+  p.set(7, 10 + bob, C.ghostHi);
+  p.outline(0x2a3352);
+  return p;
+}
+
+function drawGolem(frame) {
+  const p = new Pix(16, 16);
+  const lift = frame === 1 ? 1 : 0;
+  p.ellipse(8, 14.5, 6, 1, 0x2a2f4a);
+  // 躯干：石块
+  p.rect(3, 5, 10, 8, C.golem);
+  p.rect(4, 4, 8, 1, C.golem);
+  // 头（低矮）
+  p.rect(5, 1, 6, 3, C.golem);
+  p.rect(6, 0, 4, 1, C.golemShade);
+  // 明暗
+  p.rect(3, 5, 1, 8, C.golemHi);
+  p.rect(12, 5, 1, 8, C.golemShade);
+  p.rect(3, 12, 10, 1, C.golemShade);
+  // 眼睛
+  p.rect(6, 2, 1, 1, 0xffb347);
+  p.rect(9, 2, 1, 1, 0xffb347);
   // 手臂
-  if (dir !== 'up') {
-    rect(g, C.clothLight, cx - 4, 7, 1, 4);
-    rect(g, C.clothLight, cx + 3, 7, 1, 4);
+  p.rect(1, 6 - lift, 2, 4, C.golemShade);
+  p.rect(13, 6 + lift, 2, 4, C.golemShade);
+  // 裂纹
+  p.set(6, 7, 0x5f4b34);
+  p.set(7, 8, 0x5f4b34);
+  p.set(9, 6, 0x5f4b34);
+  p.set(10, 9, 0x5f4b34);
+  p.outline(C.ink);
+  return p;
+}
+
+function drawBoss(frame) {
+  const S = 24;
+  const p = new Pix(S, S);
+  const lift = frame === 1 ? 1 : 0;
+  p.ellipse(12, 22, 8, 1.6, 0x2a2f4a);
+  // 披风
+  p.rect(3, 8, 18, 13, C.bossShade);
+  p.rect(4, 9, 16, 11, C.boss);
+  // 身体
+  p.rect(7, 10, 10, 10, C.bossShade);
+  // 头
+  p.ellipse(12, 6, 6, 5, C.boss);
+  p.ellipse(12, 4, 6, 3, C.bossHi);
+  // 角
+  p.rect(4, 0, 2, 6, C.white);
+  p.rect(18, 0, 2, 6, C.white);
+  p.rect(3, 0, 1, 3, C.ink);
+  p.rect(20, 0, 1, 3, C.ink);
+  // 眼睛
+  p.rect(9, 5, 2, 2, 0xffe08a);
+  p.rect(13, 5, 2, 2, 0xffe08a);
+  p.set(9, 5, C.white);
+  p.set(13, 5, C.white);
+  // 嘴
+  p.rect(10, 9, 4, 1, C.ink);
+  // 胸前符号
+  p.rect(11, 13 - lift, 2, 5, 0xffe08a);
+  p.rect(9, 14 - lift, 6, 1, 0xffe08a);
+  // 手臂
+  p.rect(4, 11, 3, 6, C.bossShade);
+  p.rect(17, 11, 3, 6, C.bossShade);
+  p.outline(C.ink);
+  return p;
+}
+
+function drawBat(frame) {
+  const p = new Pix(16, 16);
+  const flap = frame === 1 ? 1 : 0;
+  p.ellipse(8, 15, 4, 1, 0x2a2f4a);
+  // 翅膀
+  p.rect(0, 4 + flap, 5, 3, 0x4a3f6b);
+  p.rect(1, 3 + flap, 3, 1, 0x4a3f6b);
+  p.rect(11, 4 + flap, 5, 3, 0x4a3f6b);
+  p.rect(12, 3 + flap, 3, 1, 0x4a3f6b);
+  p.set(2, 6 + flap, 0x7a6ba8);
+  p.set(13, 6 + flap, 0x7a6ba8);
+  // 身体
+  p.ellipse(8, 9, 3, 4, 0x5a4a7d);
+  p.ellipse(8, 7, 3, 3, 0x7a6ba8);
+  // 耳朵
+  p.rect(5, 2, 1, 2, 0x4a3f6b);
+  p.rect(10, 2, 1, 2, 0x4a3f6b);
+  // 眼睛
+  p.rect(6, 7, 1, 1, 0xff6b6b);
+  p.rect(9, 7, 1, 1, 0xff6b6b);
+  // 牙
+  p.set(7, 11, C.white);
+  p.set(8, 11, C.white);
+  p.outline(C.ink);
+  return p;
+}
+
+function drawWraith(frame) {
+  const p = new Pix(16, 16);
+  const bob = frame === 1 ? 1 : 0;
+  // 破碎下摆
+  p.dome(8, 7 + bob, 5, 5, 0x3a3352);
+  p.rect(3, 7 + bob, 10, 5, 0x3a3352);
+  p.rect(3, 12 + bob, 2, 2, 0x3a3352);
+  p.rect(6, 13 + bob, 2, 1, 0x3a3352);
+  p.rect(10, 12 + bob, 2, 2, 0x3a3352);
+  // 内层
+  p.ellipse(8, 8 + bob, 3.5, 4, 0x584f7a);
+  p.ellipse(7, 6 + bob, 2, 1.6, 0x7a6ba8);
+  // 兜帽
+  p.ellipse(8, 4 + bob, 4.2, 3.4, 0x2a2440);
+  p.rect(4, 4 + bob, 8, 1, 0x2a2440);
+  // 眼睛
+  p.rect(6, 5 + bob, 2, 1, 0xff6b6b);
+  p.rect(9, 5 + bob, 2, 1, 0xff6b6b);
+  p.outline(0x14182e);
+  return p;
+}
+
+function drawStoneLord(frame) {
+  const S = 20;
+  const p = new Pix(S, S);
+  const lift = frame === 1 ? 1 : 0;
+  p.ellipse(10, 18.5, 7, 1.6, 0x2a2f4a);
+  // 身躯
+  p.rect(4, 6, 12, 10, 0x6b6480);
+  p.rect(5, 5, 10, 1, 0x6b6480);
+  // 头
+  p.rect(6, 1, 8, 4, 0x6b6480);
+  p.rect(7, 0, 6, 1, 0x544e68);
+  // 明暗
+  p.rect(4, 6, 1, 10, 0x8a83a3);
+  p.rect(15, 6, 1, 10, 0x544e68);
+  p.rect(4, 15, 12, 1, 0x544e68);
+  // 眼睛
+  p.rect(7, 2, 2, 1, 0xffd782);
+  p.rect(11, 2, 2, 1, 0xffd782);
+  // 手臂
+  p.rect(1, 7 - lift, 3, 6, 0x544e68);
+  p.rect(16, 7 + lift, 3, 6, 0x544e68);
+  // 胸前裂纹
+  p.line(9, 8, 10, 13, 0x3d3850);
+  p.line(12, 9, 11, 12, 0x3d3850);
+  p.outline(C.ink);
+  return p;
+}
+
+// ─────────────────────────── NPC ───────────────────────────
+
+function drawNpc(kind) {
+  const p = new Pix(16, 16);
+  p.ellipse(8, 14.5, 4, 1, 0x2a2f4a);
+
+  if (kind === 'stele') {
+    p.rect(4, 2, 8, 12, C.stone);
+    p.rect(5, 1, 6, 1, C.stoneHi);
+    p.rect(4, 2, 1, 12, C.stoneHi);
+    p.rect(11, 2, 1, 12, C.stoneShade);
+    p.rect(4, 13, 8, 1, C.stoneShade);
+    // 刻痕
+    p.rect(6, 5, 1, 4, 0xdfe6ff);
+    p.rect(7, 4, 3, 1, 0xdfe6ff);
+    p.rect(6, 9, 4, 1, 0xdfe6ff);
+    p.outline(C.ink);
+    return p;
   }
 
-  // 围巾（能力标识）
-  rect(g, C.gold, cx - 3, 6, 6, 1);
-}
-
-function drawSlime(g, frame) {
-  g.clear();
-  const squash = frame === 0 ? 0 : 1;
-  rect(g, 0x2a2f4a, 2, 14, 12, 1);
-  // 身体
-  rect(g, C.slimeDark, 2, 8 - squash, 12, 7 + squash);
-  rect(g, C.slime, 3, 7 - squash, 10, 7 + squash);
-  rect(g, C.slimeLight, 4, 7 - squash, 5, 2);
-  // 眼睛
-  rect(g, C.eye, 5, 9, 2, 2);
-  rect(g, C.eye, 9, 9, 2, 2);
-  rect(g, C.white, 5, 9, 1, 1);
-  rect(g, C.white, 9, 9, 1, 1);
-  // 嘴
-  rect(g, C.slimeDark, 7, 12, 2, 1);
-  // 身上的公式刻痕
-  rect(g, 0xd8f0d0, 3, 11, 3, 1);
-}
-
-function drawWolf(g, frame) {
-  g.clear();
-  rect(g, 0x2a2f4a, 1, 14, 14, 1);
-  // 身体
-  rect(g, C.wolfDark, 2, 7, 10, 6);
-  rect(g, C.wolf, 3, 7, 8, 5);
-  // 头
-  rect(g, C.wolfDark, 9, 4, 6, 6);
-  rect(g, C.wolf, 10, 5, 4, 4);
-  // 耳朵
-  rect(g, C.wolfDark, 10, 2, 2, 3);
-  rect(g, C.wolfDark, 13, 2, 2, 3);
-  // 眼睛
-  rect(g, 0xf0d585, 11, 6, 1, 1);
-  rect(g, 0xf0d585, 13, 6, 1, 1);
-  // 尾巴
-  rect(g, C.wolfDark, 0, 5 + (frame ? 1 : 0), 3, 2);
-  // 腿
-  rect(g, C.wolfDark, 3, 12, 2, 2 + (frame ? 1 : 0));
-  rect(g, C.wolfDark, 8, 12, 2, 2 + (frame ? 0 : 1));
-}
-
-function drawGhost(g, frame) {
-  g.clear();
-  const bob = frame === 0 ? 0 : 1;
-  // 幽灵下摆做成波浪
-  rect(g, C.ghostDark, 3, 4 + bob, 10, 8);
-  rect(g, C.ghost, 4, 4 + bob, 8, 7);
-  rect(g, C.ghostDark, 4, 12 + bob, 2, 1);
-  rect(g, C.ghostDark, 8, 12 + bob, 2, 1);
-  rect(g, C.ghostDark, 11, 12 + bob, 1, 1);
-  // 眼睛（空洞）
-  rect(g, C.ink, 6, 7 + bob, 2, 3);
-  rect(g, C.ink, 10, 7 + bob, 2, 3);
-  rect(g, 0xdfe6ff, 6, 7 + bob, 1, 1);
-  rect(g, 0xdfe6ff, 10, 7 + bob, 1, 1);
-  // 身上的积分号
-  rect(g, 0xdfe6ff, 8, 10 + bob, 1, 2);
-}
-
-function drawGolem(g, frame) {
-  g.clear();
-  rect(g, 0x2a2f4a, 1, 14, 14, 1);
-  const lift = frame ? 1 : 0;
-  // 躯干
-  rect(g, C.golemDark, 3, 4, 10, 9);
-  rect(g, C.golem, 4, 5, 8, 7);
-  // 头部（低矮，像石块）
-  rect(g, C.golemDark, 4, 1, 8, 4);
-  rect(g, C.golem, 5, 2, 6, 2);
-  // 眼睛
-  rect(g, 0xe8a04a, 6, 3, 1, 1);
-  rect(g, 0xe8a04a, 9, 3, 1, 1);
-  // 手臂
-  rect(g, C.golemDark, 1, 6 - lift, 2, 5);
-  rect(g, C.golemDark, 13, 6 + lift, 2, 5);
-  // 裂纹
-  rect(g, 0x6a563f, 6, 8, 1, 3);
-  rect(g, 0x6a563f, 9, 6, 1, 2);
-}
-
-function drawBoss(g, frame) {
-  g.clear();
-  const S = 24;
-  const lift = frame ? 1 : 0;
-  rect(g, 0x2a2f4a, 3, 21, 18, 2);
-  // 披风
-  rect(g, C.bossDark, 3, 6, 18, 15);
-  rect(g, C.boss, 4, 7, 16, 13);
-  // 身体
-  rect(g, C.ink, 7, 9, 10, 11);
-  rect(g, C.bossDark, 8, 10, 8, 9);
-  // 头
-  rect(g, C.ink, 6, 2, 12, 8);
-  rect(g, C.boss, 7, 3, 10, 6);
-  // 角
-  rect(g, C.white, 4, 0, 3, 5);
-  rect(g, C.white, 17, 0, 3, 5);
-  rect(g, C.ink, 3, 0, 2, 3);
-  rect(g, C.ink, 19, 0, 2, 3);
-  // 眼睛
-  rect(g, 0xffe08a, 9, 5, 2, 2);
-  rect(g, 0xffe08a, 13, 5, 2, 2);
-  // 嘴
-  rect(g, C.ink, 10, 8, 4, 1);
-  // 手中符号
-  rect(g, 0xffe08a, 11, 13 - lift, 2, 4);
-  rect(g, 0xffe08a, 9, 14 - lift, 6, 1);
-}
-
-function drawNpc(g, kind) {
-  g.clear();
-  const cx = 8;
-  rect(g, 0x2a2f4a, cx - 4, 14, 8, 1);
   // 长袍
-  rect(g, C.ink, cx - 4, 6, 8, 9);
-  const robe = kind === 'enemy' ? 0x8a4a5a : C.robe;
-  rect(g, robe, cx - 3, 7, 6, 7);
-  rect(g, C.robeLight, cx - 3, 7, 6, 1);
+  p.rect(4, 7, 8, 7, C.robe);
+  p.rect(3, 12, 10, 2, C.robe);
+  p.rect(4, 7, 8, 1, C.robeHi);
+  p.rect(4, 12, 10, 1, C.robeShade);
   // 头
-  rect(g, C.ink, cx - 4, 1, 8, 6);
-  rect(g, C.skin, cx - 3, 2, 6, 4);
-  rect(g, C.hair, cx - 4, 0, 8, 2);
-  rect(g, C.eye, cx - 2, 3, 1, 1);
-  rect(g, C.eye, cx + 1, 3, 1, 1);
+  p.ellipse(8, 5, 4, 3.6, C.skin);
+  p.ellipse(8, 3.4, 4, 3, C.hair);
+  p.set(6, 5, C.eye);
+  p.set(10, 5, C.eye);
+  // 胡须
+  p.rect(6, 7, 4, 1, C.white);
+
   if (kind === 'scholar') {
     // 尖顶帽
-    rect(g, C.robeLight, cx - 5, 0, 10, 1);
-    rect(g, C.robe, cx - 3, -2, 6, 2);
-    rect(g, C.robeLight, cx - 2, -3, 4, 1);
+    p.rect(4, 0, 8, 2, C.robeShade);
+    p.rect(6, -1 + 1, 4, 1, C.robeShade);
+    p.rect(7, 0, 2, 1, C.robeHi);
   }
-  if (kind === 'stele') {
-    // 石碑：整体改成石头
-    g.clear();
-    rect(g, 0x2a2f4a, cx - 4, 14, 8, 1);
-    rect(g, C.stoneDark, cx - 4, 2, 8, 13);
-    rect(g, C.stone, cx - 3, 3, 6, 11);
-    rect(g, C.stoneLight, cx - 3, 3, 6, 1);
-    rect(g, 0xdfe6ff, cx - 2, 6, 1, 4);
-    rect(g, 0xdfe6ff, cx - 1, 5, 3, 1);
+  p.outline(C.ink);
+  return p;
+}
+
+// ─────────────────────────── 地形 ───────────────────────────
+
+function hash(x, y) {
+  let h = x * 374761393 + y * 668265263;
+  h = (h ^ (h >> 13)) * 1274126177;
+  return ((h ^ (h >> 16)) >>> 0) / 4294967296;
+}
+
+function tileGrass(variant) {
+  const p = new Pix(16, 16);
+  p.rect(0, 0, 16, 16, C.grass);
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 16; x++) {
+      const r = hash(x + variant * 31, y + variant * 17);
+      if (r > 0.82) p.set(x, y, C.grassShade);
+      else if (r > 0.72) p.set(x, y, C.grassHi);
+    }
   }
+  // 草叶
+  const tufts = variant === 0 ? [[3, 5], [11, 9], [7, 13]] : variant === 1 ? [[5, 3], [13, 12], [2, 11]] : [[9, 4], [4, 8], [12, 6]];
+  for (const [x, y] of tufts) {
+    p.set(x, y, C.grassDark);
+    p.set(x, y - 1, C.grassHi);
+    p.set(x + 1, y, C.grassDark);
+  }
+  return p;
+}
+
+function tilePath() {
+  const p = new Pix(16, 16);
+  p.rect(0, 0, 16, 16, C.path);
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 16; x++) {
+      const r = hash(x + 7, y + 13);
+      if (r > 0.88) p.set(x, y, C.pathShade);
+      else if (r > 0.8) p.set(x, y, C.pathHi);
+    }
+  }
+  // 小石子
+  p.set(3, 4, C.pathShade);
+  p.set(4, 4, C.pathShade);
+  p.set(11, 9, C.pathShade);
+  p.set(7, 12, C.pathShade);
+  // 上边缘阴影，让路面有厚度
+  p.rect(0, 0, 16, 1, C.pathShade);
+  return p;
+}
+
+function tileTree(variant) {
+  const p = new Pix(16, 16);
+  p.rect(0, 0, 16, 16, C.grass);
+  // 草地细节
+  for (let x = 0; x < 16; x++) if (hash(x, variant + 3) > 0.6) p.set(x, 15, C.grassShade);
+  // 影子
+  p.ellipse(8, 14, 5, 1.5, C.grassDark);
+  // 树干
+  p.rect(7, 9, 2, 5, C.trunk);
+  p.rect(7, 9, 1, 5, C.trunkHi);
+  // 树冠：三层，越上越亮
+  p.ellipse(8, 7, 6, 5, C.treeShade);
+  p.ellipse(7.5, 6, 5.5, 4.5, C.tree);
+  p.ellipse(6.5, 4.5, 4, 3, C.treeHi2);
+  // 点缀
+  p.set(4, 6, C.treeShade);
+  p.set(11, 8, C.treeShade);
+  p.set(9, 3, C.treeHi2);
+  if (variant === 1) {
+    p.set(5, 9, C.treeShade);
+    p.set(10, 6, C.treeHi2);
+  }
+  p.outline(0x1d3f26);
+  return p;
+}
+
+function tileBush() {
+  const p = new Pix(16, 16);
+  p.rect(0, 0, 16, 16, C.grass);
+  p.ellipse(8, 12, 4.5, 2, C.grassDark);
+  p.ellipse(7, 10.5, 4, 3.2, C.tree);
+  p.ellipse(6, 9.5, 2.5, 2, C.grassHi);
+  p.set(10, 11, C.grassDark);
+  p.outline(0x1d3f26);
+  return p;
+}
+
+function baseFill(p, base) {
+  if (base === 'stone') {
+    p.rect(0, 0, 16, 16, C.floor);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const r = hash(x + 11, y + 3);
+      if (r > 0.88) p.set(x, y, C.floorShade);
+      else if (r > 0.8) p.set(x, y, C.floorHi);
+    }
+    p.rect(0, 7, 16, 1, C.floorShade);
+    p.rect(11, 8, 1, 8, C.floorShade);
+  } else {
+    p.rect(0, 0, 16, 16, C.grass);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      if (hash(x, y) > 0.85) p.set(x, y, C.grassShade);
+    }
+  }
+}
+
+function tileRock(base) {
+  const p = new Pix(16, 16);
+  baseFill(p, base);
+  if (base !== 'stone') p.ellipse(8, 13, 4.5, 1.6, C.grassDark);
+  p.ellipse(8, 10, 4.5, 3.5, C.stone);
+  p.ellipse(7, 9, 3, 2.4, C.stoneHi);
+  p.rect(5, 12, 6, 1, C.stoneShade);
+  p.set(10, 8, C.stoneShade);
+  p.outline(0x2f3348);
+  return p;
+}
+
+function tileFlower() {
+  const p = tileGrass(1);
+  const spots = [[3, 4], [11, 8], [7, 12], [13, 3]];
+  for (const [x, y] of spots) {
+    p.set(x, y, C.white);
+    p.set(x + 1, y, C.gold);
+    p.set(x, y + 1, C.gold);
+  }
+  return p;
+}
+
+function tileWater() {
+  const p = new Pix(16, 16);
+  p.rect(0, 0, 16, 16, C.water);
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 16; x++) {
+      if (hash(x, y) > 0.9) p.set(x, y, C.waterHi);
+    }
+  }
+  // 波纹
+  p.rect(2, 4, 5, 1, C.waterHi);
+  p.rect(9, 8, 5, 1, C.waterHi);
+  p.rect(4, 12, 4, 1, C.waterHi);
+  // 顶部浪花
+  p.rect(0, 0, 16, 1, C.waterFoam);
+  return p;
+}
+
+function tileFloor() {
+  const p = new Pix(16, 16);
+  p.rect(0, 0, 16, 16, C.floor);
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 16; x++) {
+      const r = hash(x + 3, y + 5);
+      if (r > 0.88) p.set(x, y, C.floorShade);
+      else if (r > 0.8) p.set(x, y, C.floorHi);
+    }
+  }
+  // 砖缝
+  p.rect(0, 7, 16, 1, C.floorShade);
+  p.rect(7, 0, 1, 7, C.floorShade);
+  p.rect(11, 8, 1, 8, C.floorShade);
+  return p;
+}
+
+function tileWall() {
+  const p = new Pix(16, 16);
+  p.rect(0, 0, 16, 16, C.wallShade);
+  const bricks = [
+    [1, 1, 6, 5],
+    [9, 1, 6, 5],
+    [1, 8, 4, 6],
+    [7, 8, 8, 6],
+  ];
+  for (const [x, y, w, h] of bricks) {
+    p.rect(x, y, w, h, C.wall);
+    p.rect(x, y, w, 1, C.wallHi);
+  }
+  // 苔藓
+  for (let x = 0; x < 16; x++) if (hash(x, 99) > 0.7) p.set(x, 14, 0x4c6e4a);
+  p.outline(C.ink);
+  return p;
+}
+
+function tileHouse() {
+  const p = new Pix(16, 16);
+  p.rect(0, 0, 16, 16, C.wood);
+  // 木板横纹
+  for (let y = 2; y < 16; y += 4) p.rect(0, y, 16, 1, C.woodShade);
+  p.rect(0, 0, 16, 1, C.woodHi);
+  // 窗
+  p.rect(4, 5, 5, 4, C.woodShade);
+  p.rect(5, 6, 3, 2, 0xf0d890);
+  p.set(5, 6, C.white);
+  return p;
+}
+
+function tileHouseRoof() {
+  const p = new Pix(16, 16);
+  p.rect(0, 0, 16, 16, C.roof);
+  // 瓦片
+  for (let y = 3; y < 16; y += 3) {
+    p.rect(0, y, 16, 1, C.roofShade);
+    for (let x = (y % 2) * 3; x < 16; x += 6) p.rect(x, y + 1, 1, 2, C.roofShade);
+  }
+  p.rect(0, 3, 16, 2, C.roofHi);
+  p.rect(0, 0, 16, 3, C.roofShade);
+  p.outline(C.ink);
+  return p;
+}
+
+function tileDoor() {
+  const p = new Pix(16, 16);
+  p.rect(0, 0, 16, 16, C.woodShade);
+  p.rect(2, 1, 12, 15, C.wood);
+  p.rect(2, 1, 12, 1, C.woodHi);
+  p.rect(2, 8, 12, 1, C.woodShade);
+  p.rect(11, 7, 1, 2, C.gold);
+  p.outline(C.ink);
+  return p;
+}
+
+function tileFence() {
+  const p = new Pix(16, 16);
+  p.rect(0, 0, 16, 16, C.grass);
+  p.rect(0, 6, 16, 2, C.wood);
+  p.rect(0, 6, 16, 1, C.woodHi);
+  p.rect(2, 3, 2, 9, C.wood);
+  p.rect(11, 3, 2, 9, C.wood);
+  p.outline(C.ink);
+  return p;
+}
+
+function tileSign() {
+  const p = new Pix(16, 16);
+  p.rect(0, 0, 16, 16, C.grass);
+  p.rect(7, 8, 2, 7, C.trunk);
+  p.rect(1, 3, 14, 6, C.wood);
+  p.rect(1, 3, 14, 1, C.woodHi);
+  p.rect(1, 8, 14, 1, C.woodShade);
+  p.rect(4, 5, 8, 1, C.woodShade);
+  p.rect(4, 6, 5, 1, C.woodShade);
+  p.outline(C.ink);
+  return p;
+}
+
+function tilePortal(frame) {
+  const p = new Pix(16, 16);
+  p.rect(0, 0, 16, 16, C.grass);
+  const inset = frame === 0 ? 2 : 3;
+  p.rect(inset, inset, 16 - inset * 2, 16 - inset * 2, C.portalShade);
+  p.rect(inset + 1, inset + 1, 16 - inset * 2 - 2, 16 - inset * 2 - 2, C.portal);
+  p.rect(inset + 2, inset + 2, 16 - inset * 2 - 4, 3, C.portalHi);
+  if (frame === 0) {
+    p.rect(5, 6, 6, 1, C.white);
+    p.rect(7, 4, 2, 9, C.white);
+  } else {
+    p.rect(4, 7, 8, 2, C.white);
+    p.rect(7, 5, 2, 7, C.white);
+  }
+  p.outline(C.ink);
+  return p;
 }
 
 // ─────────────────────────── 导出 ───────────────────────────
 
 export const TEX = {
-  grass: ['tile_grass_0', 'tile_grass_1'],
+  grass: ['tile_grass_0', 'tile_grass_1', 'tile_grass_2'],
   flower: 'tile_flower',
   path: 'tile_path',
   water: 'tile_water',
-  tree: 'tile_tree',
+  tree: ['tile_tree_0', 'tile_tree_1'],
+  bush: 'tile_bush',
   rock: 'tile_rock',
   floor: 'tile_floor',
   wall: 'tile_wall',
   house: 'tile_house',
   houseRoof: 'tile_house_roof',
   door: 'tile_door',
+  fence: 'tile_fence',
+  sign: 'tile_sign',
   portal: ['tile_portal_0', 'tile_portal_1'],
-};
-
-export const CHAR_TEX = {
-  heroDown: ['hero_down_0', 'hero_down_1'],
-  heroUp: ['hero_up_0', 'hero_up_1'],
-  heroSide: ['hero_side_0', 'hero_side_1'],
 };
 
 export function createAllTextures(scene) {
   const g = scene.make.graphics({ x: 0, y: 0, add: false });
 
   // 地形
-  draw(g, TEX.grass[0], TILE, TILE, (gg) => tileGrass(gg, 0));
-  draw(g, TEX.grass[1], TILE, TILE, (gg) => tileGrass(gg, 1));
-  draw(g, TEX.flower, TILE, TILE, tileFlower);
-  draw(g, TEX.path, TILE, TILE, tilePath);
-  draw(g, TEX.water, TILE, TILE, tileWater);
-  draw(g, TEX.tree, TILE, TILE, tileTree);
-  draw(g, TEX.rock, TILE, TILE, tileRock);
-  draw(g, TEX.floor, TILE, TILE, tileFloor);
-  draw(g, TEX.wall, TILE, TILE, tileWall);
-  draw(g, TEX.house, TILE, TILE, tileHouse);
-  draw(g, TEX.houseRoof, TILE, TILE, tileHouseRoof);
-  draw(g, TEX.door, TILE, TILE, tileDoor);
-  draw(g, TEX.portal[0], TILE, TILE, (gg) => tilePortal(gg, 0));
-  draw(g, TEX.portal[1], TILE, TILE, (gg) => tilePortal(gg, 1));
+  for (let v = 0; v < 3; v++) tileGrass(v).toTexture(g, TEX.grass[v]);
+  tileFlower().toTexture(g, TEX.flower);
+  tilePath().toTexture(g, TEX.path);
+  tileWater().toTexture(g, TEX.water);
+  for (let v = 0; v < 2; v++) tileTree(v).toTexture(g, TEX.tree[v]);
+  tileBush().toTexture(g, TEX.bush);
+  tileRock('grass').toTexture(g, 'tile_rock_grass');
+  tileRock('stone').toTexture(g, 'tile_rock_stone');
+  tileFloor().toTexture(g, TEX.floor);
+  tileWall().toTexture(g, TEX.wall);
+  tileHouse().toTexture(g, TEX.house);
+  tileHouseRoof().toTexture(g, TEX.houseRoof);
+  tileDoor().toTexture(g, TEX.door);
+  tileFence().toTexture(g, TEX.fence);
+  tileSign().toTexture(g, TEX.sign);
+  for (let v = 0; v < 2; v++) tilePortal(v).toTexture(g, TEX.portal[v]);
 
-  // 主角
+  // 角色
   for (const dir of ['down', 'up', 'side']) {
-    for (let f = 0; f < 2; f++) {
-      const key = `hero_${dir}_${f}`;
-      draw(g, key, TILE, TILE, (gg) => drawHero(gg, dir, f));
-    }
+    for (let f = 0; f < 2; f++) drawHero(dir, f).toTexture(g, `hero_${dir}_${f}`);
   }
-
-  // 怪物
   for (let f = 0; f < 2; f++) {
-    draw(g, `slime_${f}`, TILE, TILE, (gg) => drawSlime(gg, f));
-    draw(g, `wolf_${f}`, TILE, TILE, (gg) => drawWolf(gg, f));
-    draw(g, `ghost_${f}`, TILE, TILE, (gg) => drawGhost(gg, f));
-    draw(g, `golem_${f}`, TILE, TILE, (gg) => drawGolem(gg, f));
-    draw(g, `boss_${f}`, 24, 24, (gg) => drawBoss(gg, f));
+    drawSlime(f).toTexture(g, `slime_${f}`);
+    drawWolf(f).toTexture(g, `wolf_${f}`);
+    drawGhost(f).toTexture(g, `ghost_${f}`);
+    drawGolem(f).toTexture(g, `golem_${f}`);
+    drawBoss(f).toTexture(g, `boss_${f}`);
+    drawBat(f).toTexture(g, `bat_${f}`);
+    drawWraith(f).toTexture(g, `wraith_${f}`);
+    drawStoneLord(f).toTexture(g, `stonelord_${f}`);
   }
-
-  // NPC
-  draw(g, 'npc_scholar', TILE, TILE, (gg) => drawNpc(gg, 'scholar'));
-  draw(g, 'npc_traveler', TILE, TILE, (gg) => drawNpc(gg, 'traveler'));
-  draw(g, 'npc_stele', TILE, TILE, (gg) => drawNpc(gg, 'stele'));
+  drawNpc('scholar').toTexture(g, 'npc_scholar');
+  drawNpc('traveler').toTexture(g, 'npc_traveler');
+  drawNpc('stele').toTexture(g, 'npc_stele');
 
   g.destroy();
 }
 
-/** 地图字符 → 贴图 key */
-export function tileTextureFor(ch, x, y) {
+/** 地图字符 → 贴图 key（带一点确定性变化，避免整片草地一模一样） */
+export function tileTextureFor(ch, x, y, theme) {
+  const stone = theme === 'ruins' || theme === 'mountains';
   switch (ch) {
     case '#':
-      return TEX.tree;
+      return TEX.tree[(x * 3 + y) % 2];
     case ',':
       return TEX.flower;
     case '=':
@@ -468,7 +848,7 @@ export function tileTextureFor(ch, x, y) {
     case '~':
       return TEX.water;
     case 'r':
-      return TEX.rock;
+      return stone ? 'tile_rock_stone' : 'tile_rock_grass';
     case 's':
       return TEX.floor;
     case 'W':
@@ -477,9 +857,15 @@ export function tileTextureFor(ch, x, y) {
       return TEX.house;
     case 'D':
       return TEX.door;
+    case 'b':
+      return TEX.bush;
+    case 'f':
+      return TEX.fence;
+    case 'g':
+      return TEX.sign;
     case 'P':
       return TEX.portal[(x + y) % 2];
     default:
-      return TEX.grass[(x * 3 + y) % 2];
+      return TEX.grass[(x * 7 + y * 3) % 3];
   }
 }

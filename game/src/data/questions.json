@@ -242,7 +242,7 @@
         "2*sqrt(x)"
       ],
       "answer": 1,
-      "explanation": "$\\sqrt{x} = x^{1/2}$，套 $(x^{n})' = n\\,x^{n-1}$：$n = \\dfrac{1}{2}$，得 $\\dfrac{1}{2}x^{-1/2} = \\dfrac{1}{2\\sqrt{x}}$。定义域 $x > 0$。",
+      "explanation": "$\\sqrt{x} = x^{\frac{1}{2}}$，套 $(x^{n})' = n\\,x^{n-1}$：$n = \\dfrac{1}{2}$，得 $\\dfrac{1}{2}x^{-1/2} = \\dfrac{1}{2\\sqrt{x}}$。定义域 $x > 0$。",
       "verify": {
         "kind": "deriv",
         "f": "sqrt(x)",
@@ -254,12 +254,12 @@
       "topic": "power",
       "difficulty": 3,
       "prompt": "求下列函数的导数：",
-      "tex": "\\dfrac{d}{dx}\\left(x^{1/3}\\right) = ?",
+      "tex": "\\dfrac{d}{dx}\\left(x^{\frac{1}{3}}\\right) = ?",
       "options": [
-        "\\dfrac{1}{3}x^{-2/3}",
-        "3x^{2/3}",
-        "\\dfrac{1}{3}x^{4/3}",
-        "-\\dfrac{1}{3}x^{-4/3}"
+        "\\dfrac{1}{3}x^{-\frac{2}{3}}",
+        "3x^{\frac{2}{3}}",
+        "\\dfrac{1}{3}x^{\frac{4}{3}}",
+        "-\\dfrac{1}{3}x^{-\frac{4}{3}}"
       ],
       "exprs": [
         "x**(-2/3)/3",
@@ -268,7 +268,7 @@
         "-x**(-4/3)/3"
       ],
       "answer": 0,
-      "explanation": "指数 $\\dfrac{1}{3}$ 往下减一，得 $\\dfrac{1}{3} - 1 = -\\dfrac{2}{3}$，系数仍是 $\\dfrac{1}{3}$，所以是 $\\dfrac{1}{3}x^{-2/3}$。",
+      "explanation": "指数 $\\dfrac{1}{3}$ 往下减一，得 $\\dfrac{1}{3} - 1 = -\\dfrac{2}{3}$，系数仍是 $\\dfrac{1}{3}$，所以是 $\\dfrac{1}{3}x^{-\frac{2}{3}}$。",
       "verify": {
         "kind": "deriv",
         "f": "x**(1/3)",
@@ -1480,7 +1480,7 @@
       "topic": "defint",
       "difficulty": 2,
       "prompt": "计算下列定积分：",
-      "tex": "\\int_{0}^{\\pi/2} \\cos x\\,dx = ?",
+      "tex": "\\int_{0}^{\\frac{pi}{2}} \\cos x\\,dx = ?",
       "options": [
         "1",
         "0",
@@ -1846,12 +1846,12 @@
       "topic": "power",
       "difficulty": 3,
       "prompt": "求下列函数的导数：",
-      "tex": "\\dfrac{d}{dx}\\left(x^{3/2}\\right) = ?",
+      "tex": "\\dfrac{d}{dx}\\left(x^{\frac{3}{2}}\\right) = ?",
       "options": [
-        "\\dfrac{2}{3}x^{1/2}",
-        "\\dfrac{1}{2}x^{1/2}",
-        "\\dfrac{3}{2}x^{1/2}",
-        "\\dfrac{3}{2}x^{3/2}"
+        "\\dfrac{2}{3}x^{\frac{1}{2}}",
+        "\\dfrac{1}{2}x^{\frac{1}{2}}",
+        "\\dfrac{3}{2}x^{\frac{1}{2}}",
+        "\\dfrac{3}{2}x^{\frac{3}{2}}"
       ],
       "exprs": [
         "2*x**(1/2)/3",
@@ -1860,7 +1860,7 @@
         "3*x**(3/2)/2"
       ],
       "answer": 2,
-      "explanation": "指数 $\\dfrac{3}{2}$ 减一得 $\\dfrac{1}{2}$，系数仍是 $\\dfrac{3}{2}$，所以是 $\\dfrac{3}{2}x^{1/2}$。",
+      "explanation": "指数 $\\dfrac{3}{2}$ 减一得 $\\dfrac{1}{2}$，系数仍是 $\\dfrac{3}{2}$，所以是 $\\dfrac{3}{2}x^{\frac{1}{2}}$。",
       "verify": {
         "kind": "deriv",
         "f": "x**(3/2)",
@@ -1924,12 +1924,12 @@
       "topic": "exp",
       "difficulty": 3,
       "prompt": "求下列函数的导数：",
-      "tex": "\\dfrac{d}{dx}\\left(e^{x/2}\\right) = ?",
+      "tex": "\\dfrac{d}{dx}\\left(e^{\frac{x}{2}}\\right) = ?",
       "options": [
-        "2e^{x/2}",
-        "e^{x/2}",
+        "2e^{\frac{x}{2}}",
+        "e^{\frac{x}{2}}",
         "\\dfrac{1}{2}e^{2x}",
-        "\\dfrac{1}{2}e^{x/2}"
+        "\\dfrac{1}{2}e^{\frac{x}{2}}"
       ],
       "exprs": [
         "2*exp(x/2)",
@@ -1938,7 +1938,7 @@
         "exp(x/2)/2"
       ],
       "answer": 3,
-      "explanation": "链式法则：$u = \\dfrac{x}{2}$，$u' = \\dfrac{1}{2}$，所以结果是 $\\dfrac{1}{2}e^{x/2}$。",
+      "explanation": "链式法则：$u = \\dfrac{x}{2}$，$u' = \\dfrac{1}{2}$，所以结果是 $\\dfrac{1}{2}e^{\frac{x}{2}}$。",
       "verify": {
         "kind": "deriv",
         "f": "exp(x/2)",
@@ -2343,9 +2343,9 @@
       "tex": "\\int \\sqrt{x}\\,dx = ?",
       "options": [
         "\\dfrac{1}{2\\sqrt{x}} + C",
-        "\\dfrac{3}{2}x^{3/2} + C",
-        "\\dfrac{2}{3}x^{2/3} + C",
-        "\\dfrac{2}{3}x^{3/2} + C"
+        "\\dfrac{3}{2}x^{\frac{3}{2}} + C",
+        "\\dfrac{2}{3}x^{\frac{2}{3}} + C",
+        "\\dfrac{2}{3}x^{\frac{3}{2}} + C"
       ],
       "exprs": [
         "1/(2*sqrt(x))",
@@ -2354,7 +2354,7 @@
         "2*x**(3/2)/3"
       ],
       "answer": 3,
-      "explanation": "$\\sqrt{x} = x^{1/2}$，积分后指数变 $\\dfrac{3}{2}$，再除以 $\\dfrac{3}{2}$（等于乘 $\\dfrac{2}{3}$），得 $\\dfrac{2}{3}x^{3/2} + C$。",
+      "explanation": "$\\sqrt{x} = x^{\frac{1}{2}}$，积分后指数变 $\\dfrac{3}{2}$，再除以 $\\dfrac{3}{2}$（等于乘 $\\dfrac{2}{3}$），得 $\\dfrac{2}{3}x^{\frac{3}{2}} + C$。",
       "verify": {
         "kind": "antideriv",
         "f": "sqrt(x)",
@@ -2563,7 +2563,7 @@
         "16/3"
       ],
       "answer": 3,
-      "explanation": "原函数 $\\dfrac{2}{3}x^{3/2}$。代入 $4$ 得 $\\dfrac{2}{3}\\cdot 8 = \\dfrac{16}{3}$，代入 $0$ 得 $0$。",
+      "explanation": "原函数 $\\dfrac{2}{3}x^{\frac{3}{2}}$。代入 $4$ 得 $\\dfrac{2}{3}\\cdot 8 = \\dfrac{16}{3}$，代入 $0$ 得 $0$。",
       "verify": {
         "kind": "defint",
         "f": "sqrt(x)",
@@ -2576,7 +2576,7 @@
       "topic": "defint",
       "difficulty": 2,
       "prompt": "计算下列定积分：",
-      "tex": "\\int_{0}^{\\pi/2} \\sin x\\,dx = ?",
+      "tex": "\\int_{0}^{\\frac{pi}{2}} \\sin x\\,dx = ?",
       "options": [
         "0",
         "\\dfrac{1}{2}",

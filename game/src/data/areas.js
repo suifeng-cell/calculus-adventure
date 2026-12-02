@@ -219,7 +219,7 @@ function buildForest() {
     spawn: { x: 2, y: 10 },
     portals: [
       { x: 1, y: 10, to: 'village', label: '返回 初始村庄' },
-      { x: W - 2, y: 8, to: 'ruins', label: '前往 积分遗迹' },
+      { x: W - 2, y: 8, to: 'ruins', label: '前往 积分遗迹', need: '在导数森林击败 4 只怪物' },
     ],
     npcs: [{ x: 8, y: 8, id: 'traveler' }],
     monsters,
@@ -268,6 +268,7 @@ function buildRuins() {
   carvePath(g, 23, 1, 23, H - 2, 's');
 
   g.set(1, 9, 'P');
+  g.set(W - 2, 9, 'P');
 
   const monsters = [
     { x: 5, y: 5, type: 'ghost' },
@@ -294,8 +295,83 @@ function buildRuins() {
     theme: 'ruins',
     grid: g,
     spawn: { x: 2, y: 9 },
-    portals: [{ x: 1, y: 9, to: 'forest', label: '返回 导数森林' }],
+    portals: [
+      { x: 1, y: 9, to: 'forest', label: '返回 导数森林' },
+      { x: W - 2, y: 9, to: 'mountains', label: '前往 极限山脉', need: '击败遗迹深处的微积分之主' },
+    ],
     npcs: [{ x: 9, y: 9, id: 'stele' }],
+    monsters,
+  };
+}
+
+// ─────────────────────────── 极限山脉 ───────────────────────────
+function buildMountains() {
+  const W = 26;
+  const H = 18;
+  const g = new Grid(W, H, 's');
+  const rnd = mulberry32(hashSeed('mountains'));
+
+  for (let x = 0; x < W; x++) {
+    g.set(x, 0, 'W');
+    g.set(x, H - 1, 'W');
+  }
+  for (let y = 0; y < H; y++) {
+    g.set(0, y, 'W');
+    g.set(W - 1, y, 'W');
+  }
+
+  // 岩壁：留出缺口形成峡谷
+  const wall = (x, y0, len) => {
+    for (let y = y0; y < y0 + len; y++) g.set(x, y, 'r');
+  };
+  wall(6, 1, 6);
+  wall(6, 10, 7);
+  wall(12, 1, 8);
+  wall(12, 12, 5);
+  wall(18, 1, 5);
+  wall(18, 9, 8);
+
+  // 碎石点缀
+  for (let y = 1; y < H - 1; y++) {
+    for (let x = 1; x < W - 1; x++) {
+      if (g.get(x, y) !== 's') continue;
+      if (rnd() < 0.06) g.set(x, y, 'r');
+    }
+  }
+
+  // 主通道与纵向连接
+  carvePath(g, 1, 9, W - 2, 9, 's');
+  carvePath(g, 9, 9, 9, 3, 's');
+  carvePath(g, 15, 9, 15, 14, 's');
+  carvePath(g, 21, 9, 21, 4, 's');
+
+  g.set(1, 9, 'P'); // 回积分遗迹
+
+  const monsters = [
+    { x: 4, y: 4, type: 'bat' },
+    { x: 9, y: 3, type: 'bat' },
+    { x: 15, y: 14, type: 'wraith' },
+    { x: 21, y: 4, type: 'bat' },
+    { x: 16, y: 6, type: 'wraith' },
+    { x: 23, y: 9, type: 'stonelord' },
+  ];
+  for (const m of monsters) {
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (g.get(m.x + dx, m.y + dy) === 'r') g.set(m.x + dx, m.y + dy, 's');
+      }
+    }
+  }
+
+  return {
+    id: 'mountains',
+    name: '极限山脉',
+    subtitle: '趋近，但不抵达',
+    theme: 'mountains',
+    grid: g,
+    spawn: { x: 2, y: 9 },
+    portals: [{ x: 1, y: 9, to: 'ruins', label: '返回 积分遗迹' }],
+    npcs: [],
     monsters,
   };
 }
@@ -304,6 +380,7 @@ const BUILDERS = {
   village: buildVillage,
   forest: buildForest,
   ruins: buildRuins,
+  mountains: buildMountains,
 };
 
 /** BFS 可达性修复：把走不到的传送点/怪物/ NPC 与出生点之间清出一条直线通道 */
@@ -388,10 +465,11 @@ export function getArea(id) {
   return CACHE[id];
 }
 
-export const AREA_IDS = ['village', 'forest', 'ruins'];
+export const AREA_IDS = ['village', 'forest', 'ruins', 'mountains'];
 
 export const AREA_LABEL = {
   village: '初始村庄',
   forest: '导数森林',
   ruins: '积分遗迹',
+  mountains: '极限山脉',
 };

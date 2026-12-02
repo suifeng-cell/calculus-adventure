@@ -110,19 +110,19 @@ const powerSpecial = [
       { t: '2\\sqrt{x}', e: '2*sqrt(x)' },
       { t: '-\\dfrac{1}{2\\sqrt{x}}', e: '-1/(2*sqrt(x))' },
     ],
-    expl: '$\\sqrt{x} = x^{1/2}$，套 $(x^{n})\' = n\\,x^{n-1}$：$n = \\dfrac{1}{2}$，得 $\\dfrac{1}{2}x^{-1/2} = \\dfrac{1}{2\\sqrt{x}}$。定义域 $x > 0$。',
+    expl: '$\\sqrt{x} = x^{\frac{1}{2}}$，套 $(x^{n})\' = n\\,x^{n-1}$：$n = \\dfrac{1}{2}$，得 $\\dfrac{1}{2}x^{-1/2} = \\dfrac{1}{2\\sqrt{x}}$。定义域 $x > 0$。',
     domain: 'positive',
   },
   {
-    tex: '\\dfrac{d}{dx}\\left(x^{1/3}\\right)',
+    tex: '\\dfrac{d}{dx}\\left(x^{\frac{1}{3}}\\right)',
     f: 'x**(1/3)',
-    correct: { t: '\\dfrac{1}{3}x^{-2/3}', e: 'x**(-2/3)/3' },
+    correct: { t: '\\dfrac{1}{3}x^{-\frac{2}{3}}', e: 'x**(-2/3)/3' },
     wrongs: [
-      { t: '3x^{2/3}', e: '3*x**(2/3)' },
-      { t: '\\dfrac{1}{3}x^{4/3}', e: 'x**(4/3)/3' },
-      { t: '-\\dfrac{1}{3}x^{-4/3}', e: '-x**(-4/3)/3' },
+      { t: '3x^{\frac{2}{3}}', e: '3*x**(2/3)' },
+      { t: '\\dfrac{1}{3}x^{\frac{4}{3}}', e: 'x**(4/3)/3' },
+      { t: '-\\dfrac{1}{3}x^{-\frac{4}{3}}', e: '-x**(-4/3)/3' },
     ],
-    expl: '指数 $\\dfrac{1}{3}$ 往下减一，得 $\\dfrac{1}{3} - 1 = -\\dfrac{2}{3}$，系数仍是 $\\dfrac{1}{3}$，所以是 $\\dfrac{1}{3}x^{-2/3}$。',
+    expl: '指数 $\\dfrac{1}{3}$ 往下减一，得 $\\dfrac{1}{3} - 1 = -\\dfrac{2}{3}$，系数仍是 $\\dfrac{1}{3}$，所以是 $\\dfrac{1}{3}x^{-\frac{2}{3}}$。',
     domain: 'positive',
   },
   {
@@ -753,7 +753,7 @@ const defCases = [
     expl: '原函数 $-\\cos x$。代入 $\\pi$ 得 $-\\cos\\pi = 1$，代入 $0$ 得 $-\\cos 0 = -1$，相减 $1 - (-1) = 2$。',
   },
   {
-    tex: '\\int_{0}^{\\pi/2} \\cos x\\,dx',
+    tex: '\\int_{0}^{\\frac{\pi}{2}} \\cos x\\,dx',
     f: 'cos(x)', a: '0', b: 'pi/2',
     correct: { t: '1', e: '1' },
     wrongs: [
@@ -990,14 +990,14 @@ addDeriv({
 });
 addDeriv({
   prefix: 'P', topic: 'power', difficulty: 3,
-  tex: '\\dfrac{d}{dx}\\left(x^{3/2}\\right)', f: 'x**(3/2)',
-  correct: { t: '\\dfrac{3}{2}x^{1/2}', e: '3*x**(1/2)/2' },
+  tex: '\\dfrac{d}{dx}\\left(x^{\frac{3}{2}}\\right)', f: 'x**(3/2)',
+  correct: { t: '\\dfrac{3}{2}x^{\frac{1}{2}}', e: '3*x**(1/2)/2' },
   wrongs: [
-    { t: '\\dfrac{3}{2}x^{3/2}', e: '3*x**(3/2)/2' },
-    { t: '\\dfrac{2}{3}x^{1/2}', e: '2*x**(1/2)/3' },
-    { t: '\\dfrac{1}{2}x^{1/2}', e: 'x**(1/2)/2' },
+    { t: '\\dfrac{3}{2}x^{\frac{3}{2}}', e: '3*x**(3/2)/2' },
+    { t: '\\dfrac{2}{3}x^{\frac{1}{2}}', e: '2*x**(1/2)/3' },
+    { t: '\\dfrac{1}{2}x^{\frac{1}{2}}', e: 'x**(1/2)/2' },
   ],
-  expl: '指数 $\\dfrac{3}{2}$ 减一得 $\\dfrac{1}{2}$，系数仍是 $\\dfrac{3}{2}$，所以是 $\\dfrac{3}{2}x^{1/2}$。',
+  expl: '指数 $\\dfrac{3}{2}$ 减一得 $\\dfrac{1}{2}$，系数仍是 $\\dfrac{3}{2}$，所以是 $\\dfrac{3}{2}x^{\frac{1}{2}}$。',
   domain: 'positive',
 });
 addDeriv({
@@ -1026,14 +1026,14 @@ addDeriv({
 });
 addDeriv({
   prefix: 'E', topic: 'exp', difficulty: 3,
-  tex: '\\dfrac{d}{dx}\\left(e^{x/2}\\right)', f: 'exp(x/2)',
-  correct: { t: '\\dfrac{1}{2}e^{x/2}', e: 'exp(x/2)/2' },
+  tex: '\\dfrac{d}{dx}\\left(e^{\frac{x}{2}}\\right)', f: 'exp(x/2)',
+  correct: { t: '\\dfrac{1}{2}e^{\frac{x}{2}}', e: 'exp(x/2)/2' },
   wrongs: [
-    { t: '2e^{x/2}', e: '2*exp(x/2)' },
-    { t: 'e^{x/2}', e: 'exp(x/2)' },
+    { t: '2e^{\frac{x}{2}}', e: '2*exp(x/2)' },
+    { t: 'e^{\frac{x}{2}}', e: 'exp(x/2)' },
     { t: '\\dfrac{1}{2}e^{2x}', e: 'exp(2*x)/2' },
   ],
-  expl: '链式法则：$u = \\dfrac{x}{2}$，$u\' = \\dfrac{1}{2}$，所以结果是 $\\dfrac{1}{2}e^{x/2}$。',
+  expl: '链式法则：$u = \\dfrac{x}{2}$，$u\' = \\dfrac{1}{2}$，所以结果是 $\\dfrac{1}{2}e^{\frac{x}{2}}$。',
 });
 addDeriv({
   prefix: 'E', topic: 'exp', difficulty: 3,
@@ -1214,13 +1214,13 @@ addIntegral({
 addIntegral({
   difficulty: 2,
   tex: '\\int \\sqrt{x}\\,dx', f: 'sqrt(x)',
-  correct: { t: '\\dfrac{2}{3}x^{3/2} + C', e: '2*x**(3/2)/3' },
+  correct: { t: '\\dfrac{2}{3}x^{\frac{3}{2}} + C', e: '2*x**(3/2)/3' },
   wrongs: [
     { t: '\\dfrac{1}{2\\sqrt{x}} + C', e: '1/(2*sqrt(x))' },
-    { t: '\\dfrac{3}{2}x^{3/2} + C', e: '3*x**(3/2)/2' },
-    { t: '\\dfrac{2}{3}x^{2/3} + C', e: '2*x**(2/3)/3' },
+    { t: '\\dfrac{3}{2}x^{\frac{3}{2}} + C', e: '3*x**(3/2)/2' },
+    { t: '\\dfrac{2}{3}x^{\frac{2}{3}} + C', e: '2*x**(2/3)/3' },
   ],
-  expl: '$\\sqrt{x} = x^{1/2}$，积分后指数变 $\\dfrac{3}{2}$，再除以 $\\dfrac{3}{2}$（等于乘 $\\dfrac{2}{3}$），得 $\\dfrac{2}{3}x^{3/2} + C$。',
+  expl: '$\\sqrt{x} = x^{\frac{1}{2}}$，积分后指数变 $\\dfrac{3}{2}$，再除以 $\\dfrac{3}{2}$（等于乘 $\\dfrac{2}{3}$），得 $\\dfrac{2}{3}x^{\frac{3}{2}} + C$。',
   domain: 'positive',
 });
 addIntegral({
@@ -1313,11 +1313,11 @@ addDefint({
     { t: '\\dfrac{8}{3}', e: '8/3' },
     { t: '4', e: '4' },
   ],
-  expl: '原函数 $\\dfrac{2}{3}x^{3/2}$。代入 $4$ 得 $\\dfrac{2}{3}\\cdot 8 = \\dfrac{16}{3}$，代入 $0$ 得 $0$。',
+  expl: '原函数 $\\dfrac{2}{3}x^{\frac{3}{2}}$。代入 $4$ 得 $\\dfrac{2}{3}\\cdot 8 = \\dfrac{16}{3}$，代入 $0$ 得 $0$。',
 });
 addDefint({
   difficulty: 2,
-  tex: '\\int_{0}^{\\pi/2} \\sin x\\,dx', f: 'sin(x)', a: '0', b: 'pi/2',
+  tex: '\\int_{0}^{\\frac{\pi}{2}} \\sin x\\,dx', f: 'sin(x)', a: '0', b: 'pi/2',
   correct: { t: '1', e: '1' },
   wrongs: [
     { t: '2', e: '2' },

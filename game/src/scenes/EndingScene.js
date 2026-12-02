@@ -40,7 +40,7 @@ export default class EndingScene extends Phaser.Scene {
       .setShadow(0, 4, '#05070f', 0, false, true);
 
     this.add
-      .text(W / 2, H * 0.14 + 52, '微积分之主 · 极限　已被击败', {
+      .text(W / 2, H * 0.14 + 52, '极限石像　已被击败', {
         fontFamily: FONT,
         fontSize: `${fitSize(this, 15, 12, 16)}px`,
         color: COLORS.accentText,
@@ -58,7 +58,7 @@ export default class EndingScene extends Phaser.Scene {
       `击败怪物 ${d.stats.kills} 只`,
       `答题 ${d.stats.correct + d.stats.wrong} 次，正确率 ${GameState.accuracy()}%，最高连击 ${d.stats.bestStreak}`,
       '',
-      '你从村庄走到遗迹，靠的不是按键，而是那些',
+      '你从村庄走到山脉尽头，靠的不是按键，而是那些',
       '被反复推导、验证过的公式。',
     ];
 
