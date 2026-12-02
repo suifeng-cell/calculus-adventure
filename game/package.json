@@ -3,11 +3,13 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "微积分冒险：公式之境 —— 高数知识点冒险小游戏（环境验证用最小骨架）",
+  "description": "微积分冒险：公式之境 —— 高数知识点冒险小游戏",
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
-    "preview": "vite preview --host"
+    "preview": "vite preview --host",
+    "check:cmd": "node tools/check-cmd-eol.mjs ..",
+    "verify:math": "python tools/verify-math.py"
   },
   "dependencies": {
     "phaser": "3.90.0"

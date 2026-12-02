@@ -147,6 +147,8 @@ game/
 - **HUD 独立场景**：地图相机有 zoom，同场景内的 `setScrollFactor(0)` UI 也会被缩放，所以状态栏和对话框放在单独的 `HudScene` 里
 - **按钮命中层用 Rectangle 而非 Container**：Phaser 对嵌套 Container 的命中判定在模态遮罩下会失效（实测），换成透明 Rectangle 做命中区后稳定
 - **地图可达性**：固定种子生成地形后跑一次 BFS，把走不到的传送点/怪物与出生点之间清出通道，避免出现死图
+- **批处理脚本必须 CRLF**：`cmd.exe` 按 CRLF 解析 `.bat/.cmd`，只有 LF 的文件会解析失败、双击毫无反应。仓库里用 `npm run check:cmd` 做回归检查
+- **不依赖 PATH 找 Node**：所有 `.cmd` 启动前会主动探测 `%USERPROFILE%\Programs\nodejs` 等位置并临时补进 PATH，避免「改过用户级 PATH 但终端还是旧环境」导致找不到 node
 
 ---
 
