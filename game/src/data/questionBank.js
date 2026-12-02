@@ -38,21 +38,12 @@ export function poolSize(topics) {
  * 直到高等级才偶尔出现。现在改成平滑权重，1 级就混入中等题。
  */
 export function drawQuestion(topics, level = 1, opts = {}) {
-  const { excludeRecent = true, bias = null, preferTopics = null, preferChance = 0.8 } = opts;
+  const { excludeRecent = true } = opts;
 
-  // 技能对应的知识点：80% 直接从这个题池里出，20% 从全题库出。
-  // 这样「三角爆破」真的主要在考三角函数，又不会刷到腻。
-  let sourceTopics = topics;
-  if (preferTopics && preferTopics.length && Math.random() < preferChance) {
-    sourceTopics = preferTopics.filter((t) => BY_TOPIC[t] && BY_TOPIC[t].length);
-    if (!sourceTopics.length) sourceTopics = topics;
-  }
-
+  // 全题库随机：技能不区分题型，只有难度按等级加权。
   const pool = [];
-  for (const t of sourceTopics) {
-    // bias 是「知识点偏好」：同一题池内再按知识点加权
-    const tw = (bias && bias[t]) || 1;
-    for (const q of BY_TOPIC[t] || []) pool.push({ q, tw });
+  for (const t of topics) {
+    for (const q of BY_TOPIC[t] || []) pool.push({ q, tw: 1 });
   }
   if (pool.length === 0) throw new Error(`题库为空：${topics.join(',')}`);
 

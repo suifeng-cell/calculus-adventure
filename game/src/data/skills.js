@@ -1,19 +1,14 @@
 /**
- * 技能定义 v3.1
+ * 技能定义 v3.3
  *
- * 和 v3.0 的差别：技能重新和知识点挂钩了，但**不是硬绑定**。
- * 每个技能有自己的 topicBias（偏好权重），抽题时优先给对应题型，
- * 其余题型仍会混进来，避免刷同一类题刷到麻木。
- *
- *   幂次斩   → 偏幂函数求导
- *   三角爆破 → 偏三角函数求导
- *   积分恢复 → 偏积分（含定积分）
- *   屏障     → 不偏科，全题库平均
+ * 名字不再暗示任何题型 —— 题目是从全题库**随机**抽的，
+ * 叫「三角爆破」「积分恢复」会让人误以为要用对应知识点答题。
+ * 四个技能只靠效果区分：伤害 / 高伤带冷却 / 治疗 / 护盾。
  */
 export const SKILLS = {
   power: {
     id: 'power',
-    name: '幂次斩',
+    name: '迅击',
     glyph: '⚔',
     color: 0x6fa8ff,
     colorHex: '#9dc4ff',
@@ -22,15 +17,13 @@ export const SKILLS = {
     shield: 0,
     cooldown: 0,
     unlockLevel: 1,
-    tagline: '稳定输出，约九成考幂函数求导',
-    desc: '最基础的攻击。伤害中等但没有冷却，任何时候都能用。出题偏幂函数求导，适合稳扎稳打。',
-    flavor: '指数往下一级，刀锋也是。',
-    topics: ['power'],
-    topicBias: { power: 3 },
+    tagline: '稳定输出，无冷却',
+    desc: '最基础的攻击。伤害中等但没有冷却，任何时候都能用，是整场战斗的地基。',
+    flavor: '快，准，不拖泥带水。',
   },
   trig: {
     id: 'trig',
-    name: '三角爆破',
+    name: '碎击',
     glyph: '✹',
     color: 0xd97a4f,
     colorHex: '#f0a37a',
@@ -39,15 +32,13 @@ export const SKILLS = {
     shield: 0,
     cooldown: 2,
     unlockLevel: 2,
-    tagline: '高伤，约九成考三角函数求导',
-    desc: '伤害最高的一击，用完后要冷却 2 回合。出题偏三角函数求导——负号和系数最容易错，值得练。',
-    flavor: '正弦与余弦在震荡中相消。',
-    topics: ['trig'],
-    topicBias: { trig: 3 },
+    tagline: '高伤，两回合冷却',
+    desc: '伤害最高的一击，用完后要冷却 2 回合。适合在血线安全时压血，或在关键时刻收尾。',
+    flavor: '一次就够了。',
   },
   integral: {
     id: 'integral',
-    name: '积分恢复',
+    name: '愈合',
     glyph: '✚',
     color: 0x64c17a,
     colorHex: '#8fe0a3',
@@ -56,11 +47,9 @@ export const SKILLS = {
     shield: 0,
     cooldown: 2,
     unlockLevel: 3,
-    tagline: '回血，约九成考积分题',
-    desc: '回复自身生命并造成少量伤害。出题偏积分与定积分，答错了正好复习常数 C 和上下限。',
+    tagline: '回血，两回合冷却',
+    desc: '回复自身生命并造成少量伤害。冷却 2 回合，是答错被打残后的救命手段。',
     flavor: '把散落的力气重新收拢。',
-    topics: ['integral'],
-    topicBias: { integral: 3, defint: 2 },
   },
   ward: {
     id: 'ward',
@@ -73,11 +62,9 @@ export const SKILLS = {
     shield: 26,
     cooldown: 3,
     unlockLevel: 5,
-    tagline: '加护盾，不偏科',
-    desc: '不造成伤害，而是在身前织一层护盾，抵挡之后的反击。出题不偏科，全题库平均——当作全面复习。',
+    tagline: '加护盾，三回合冷却',
+    desc: '不造成伤害，而是在身前织一层护盾，抵挡之后的反击。答错风险大的时候先架盾。',
     flavor: '推演之前，先护住自己。',
-    topics: [],
-    topicBias: {},
   },
 };
 

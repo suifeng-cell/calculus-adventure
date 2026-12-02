@@ -1761,6 +1761,20 @@ addIntegral({
 
 // ─────────────────────────── 汇总 ───────────────────────────
 
+// ─────────────────────────── 难度下限过滤 ───────────────────────────
+// 难度 1 的题（如 (x²)′、∫x²dx、∫₀¹x dx）对大学生来说太简单，
+// 会拖慢战斗节奏，直接从正式题库剔除。这些基本公式仍会以
+// 复合形式出现（例如 (x²+3x+5)′、∫(x+1/x)dx）。
+const MIN_DIFFICULTY = 2;
+const droppedLow = [];
+for (let i = questions.length - 1; i >= 0; i--) {
+  if ((questions[i].difficulty || 1) < MIN_DIFFICULTY) {
+    droppedLow.push(questions[i].id);
+    questions.splice(i, 1);
+  }
+}
+console.log(`已剔除 ${droppedLow.length} 道过简题（难度 < ${MIN_DIFFICULTY}）：${droppedLow.join(', ')}`);
+
 const TOPICS = {
   power: '幂函数求导',
   exp: '指数函数求导',

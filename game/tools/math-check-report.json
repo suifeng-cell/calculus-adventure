@@ -1,105 +1,36 @@
 {
   "source": "src\\data\\questions.json",
-  "total": 135,
-  "passed": 135,
+  "total": 117,
+  "passed": 117,
   "failed": 0,
   "manualChecked": 1,
   "topics": {
     "幂函数求导": {
-      "n": 23,
-      "ok": 23
-    },
-    "指数函数求导": {
-      "n": 15,
-      "ok": 15
-    },
-    "对数函数求导": {
-      "n": 14,
-      "ok": 14
-    },
-    "三角函数求导": {
-      "n": 30,
-      "ok": 30
-    },
-    "基本积分公式": {
-      "n": 33,
-      "ok": 33
-    },
-    "简单定积分": {
       "n": 20,
       "ok": 20
+    },
+    "指数函数求导": {
+      "n": 13,
+      "ok": 13
+    },
+    "对数函数求导": {
+      "n": 12,
+      "ok": 12
+    },
+    "三角函数求导": {
+      "n": 28,
+      "ok": 28
+    },
+    "基本积分公式": {
+      "n": 27,
+      "ok": 27
+    },
+    "简单定积分": {
+      "n": 17,
+      "ok": 17
     }
   },
   "results": [
-    {
-      "id": "P-01",
-      "topic": "power",
-      "topicName": "幂函数求导",
-      "difficulty": 1,
-      "prompt": "求下列函数的导数：",
-      "answerText": "2x^{1}",
-      "kind": "deriv",
-      "correct": {
-        "ok": true,
-        "method": "符号运算",
-        "detail": "x**2 的导数为 2*x（标准答案声明 2*x**1）",
-        "expr_check": "diff(x**2) = 2*x; answer = 2*x**1"
-      },
-      "distractors": {
-        "ok": true,
-        "method": "逐项与标准答案比对（符号+数值）",
-        "detail": "全部错误选项均与标准答案不同",
-        "bad": []
-      },
-      "structure": [],
-      "ok": true
-    },
-    {
-      "id": "P-02",
-      "topic": "power",
-      "topicName": "幂函数求导",
-      "difficulty": 1,
-      "prompt": "求下列函数的导数：",
-      "answerText": "3x^{2}",
-      "kind": "deriv",
-      "correct": {
-        "ok": true,
-        "method": "符号运算",
-        "detail": "x**3 的导数为 3*x**2（标准答案声明 3*x**2）",
-        "expr_check": "diff(x**3) = 3*x**2; answer = 3*x**2"
-      },
-      "distractors": {
-        "ok": true,
-        "method": "逐项与标准答案比对（符号+数值）",
-        "detail": "全部错误选项均与标准答案不同",
-        "bad": []
-      },
-      "structure": [],
-      "ok": true
-    },
-    {
-      "id": "P-03",
-      "topic": "power",
-      "topicName": "幂函数求导",
-      "difficulty": 1,
-      "prompt": "求下列函数的导数：",
-      "answerText": "4x^{3}",
-      "kind": "deriv",
-      "correct": {
-        "ok": true,
-        "method": "符号运算",
-        "detail": "x**4 的导数为 4*x**3（标准答案声明 4*x**3）",
-        "expr_check": "diff(x**4) = 4*x**3; answer = 4*x**3"
-      },
-      "distractors": {
-        "ok": true,
-        "method": "逐项与标准答案比对（符号+数值）",
-        "detail": "全部错误选项均与标准答案不同",
-        "bad": []
-      },
-      "structure": [],
-      "ok": true
-    },
     {
       "id": "P-04",
       "topic": "power",
@@ -354,52 +285,6 @@
       "ok": true
     },
     {
-      "id": "E-01",
-      "topic": "exp",
-      "topicName": "指数函数求导",
-      "difficulty": 1,
-      "prompt": "求下列函数的导数：",
-      "answerText": "e^{x}",
-      "kind": "deriv",
-      "correct": {
-        "ok": true,
-        "method": "符号运算",
-        "detail": "exp(x) 的导数为 exp(x)（标准答案声明 exp(x)）",
-        "expr_check": "diff(exp(x)) = exp(x); answer = exp(x)"
-      },
-      "distractors": {
-        "ok": true,
-        "method": "逐项与标准答案比对（符号+数值）",
-        "detail": "全部错误选项均与标准答案不同",
-        "bad": []
-      },
-      "structure": [],
-      "ok": true
-    },
-    {
-      "id": "E-02",
-      "topic": "exp",
-      "topicName": "指数函数求导",
-      "difficulty": 1,
-      "prompt": "求下列函数的导数：",
-      "answerText": "2e^{2x}",
-      "kind": "deriv",
-      "correct": {
-        "ok": true,
-        "method": "符号运算",
-        "detail": "exp(2*x) 的导数为 2*exp(2*x)（标准答案声明 2*exp(2*x)）",
-        "expr_check": "diff(exp(2*x)) = 2*exp(2*x); answer = 2*exp(2*x)"
-      },
-      "distractors": {
-        "ok": true,
-        "method": "逐项与标准答案比对（符号+数值）",
-        "detail": "全部错误选项均与标准答案不同",
-        "bad": []
-      },
-      "structure": [],
-      "ok": true
-    },
-    {
       "id": "E-03",
       "topic": "exp",
       "topicName": "指数函数求导",
@@ -538,52 +423,6 @@
       "ok": true
     },
     {
-      "id": "L-01",
-      "topic": "log",
-      "topicName": "对数函数求导",
-      "difficulty": 1,
-      "prompt": "求下列函数的导数：",
-      "answerText": "\\dfrac{1}{x}",
-      "kind": "deriv",
-      "correct": {
-        "ok": true,
-        "method": "符号运算",
-        "detail": "log(x) 的导数为 1/x（标准答案声明 1/x）",
-        "expr_check": "diff(log(x)) = 1/x; answer = 1/x"
-      },
-      "distractors": {
-        "ok": true,
-        "method": "逐项与标准答案比对（符号+数值）",
-        "detail": "全部错误选项均与标准答案不同",
-        "bad": []
-      },
-      "structure": [],
-      "ok": true
-    },
-    {
-      "id": "L-02",
-      "topic": "log",
-      "topicName": "对数函数求导",
-      "difficulty": 1,
-      "prompt": "求下列函数的导数：",
-      "answerText": "\\dfrac{1}{x}",
-      "kind": "deriv",
-      "correct": {
-        "ok": true,
-        "method": "符号运算",
-        "detail": "log(3*x) 的导数为 1/x（标准答案声明 1/x）",
-        "expr_check": "diff(log(3*x)) = 1/x; answer = 1/x"
-      },
-      "distractors": {
-        "ok": true,
-        "method": "逐项与标准答案比对（符号+数值）",
-        "detail": "全部错误选项均与标准答案不同",
-        "bad": []
-      },
-      "structure": [],
-      "ok": true
-    },
-    {
       "id": "L-03",
       "topic": "log",
       "topicName": "对数函数求导",
@@ -688,52 +527,6 @@
         "method": "符号运算",
         "detail": "log(5*x) 的导数为 1/x（标准答案声明 1/x）",
         "expr_check": "diff(log(5*x)) = 1/x; answer = 1/x"
-      },
-      "distractors": {
-        "ok": true,
-        "method": "逐项与标准答案比对（符号+数值）",
-        "detail": "全部错误选项均与标准答案不同",
-        "bad": []
-      },
-      "structure": [],
-      "ok": true
-    },
-    {
-      "id": "T-01",
-      "topic": "trig",
-      "topicName": "三角函数求导",
-      "difficulty": 1,
-      "prompt": "求下列函数的导数：",
-      "answerText": "\\cos x",
-      "kind": "deriv",
-      "correct": {
-        "ok": true,
-        "method": "符号运算",
-        "detail": "sin(x) 的导数为 cos(x)（标准答案声明 cos(x)）",
-        "expr_check": "diff(sin(x)) = cos(x); answer = cos(x)"
-      },
-      "distractors": {
-        "ok": true,
-        "method": "逐项与标准答案比对（符号+数值）",
-        "detail": "全部错误选项均与标准答案不同",
-        "bad": []
-      },
-      "structure": [],
-      "ok": true
-    },
-    {
-      "id": "T-02",
-      "topic": "trig",
-      "topicName": "三角函数求导",
-      "difficulty": 1,
-      "prompt": "求下列函数的导数：",
-      "answerText": "-\\sin x",
-      "kind": "deriv",
-      "correct": {
-        "ok": true,
-        "method": "符号运算",
-        "detail": "cos(x) 的导数为 -sin(x)（标准答案声明 -sin(x)）",
-        "expr_check": "diff(cos(x)) = -sin(x); answer = -sin(x)"
       },
       "distractors": {
         "ok": true,
@@ -929,50 +722,6 @@
       "ok": true
     },
     {
-      "id": "I-01",
-      "topic": "integral",
-      "topicName": "基本积分公式",
-      "difficulty": 1,
-      "prompt": "求下列不定积分：",
-      "answerText": "\\dfrac{x^{3}}{3} + C",
-      "kind": "antideriv",
-      "correct": {
-        "ok": true,
-        "method": "符号运算",
-        "detail": "d/dx(x**3/3) = x**2，被积函数为 x**2"
-      },
-      "distractors": {
-        "ok": true,
-        "method": "逐项与标准答案比对（符号+数值）",
-        "detail": "全部错误选项均与标准答案不同",
-        "bad": []
-      },
-      "structure": [],
-      "ok": true
-    },
-    {
-      "id": "I-02",
-      "topic": "integral",
-      "topicName": "基本积分公式",
-      "difficulty": 1,
-      "prompt": "求下列不定积分：",
-      "answerText": "\\dfrac{x^{4}}{4} + C",
-      "kind": "antideriv",
-      "correct": {
-        "ok": true,
-        "method": "符号运算",
-        "detail": "d/dx(x**4/4) = x**3，被积函数为 x**3"
-      },
-      "distractors": {
-        "ok": true,
-        "method": "逐项与标准答案比对（符号+数值）",
-        "detail": "全部错误选项均与标准答案不同",
-        "bad": []
-      },
-      "structure": [],
-      "ok": true
-    },
-    {
       "id": "I-03",
       "topic": "integral",
       "topicName": "基本积分公式",
@@ -1006,72 +755,6 @@
         "ok": true,
         "method": "符号运算",
         "detail": "d/dx(x**6/6) = x**5，被积函数为 x**5"
-      },
-      "distractors": {
-        "ok": true,
-        "method": "逐项与标准答案比对（符号+数值）",
-        "detail": "全部错误选项均与标准答案不同",
-        "bad": []
-      },
-      "structure": [],
-      "ok": true
-    },
-    {
-      "id": "I-05",
-      "topic": "integral",
-      "topicName": "基本积分公式",
-      "difficulty": 1,
-      "prompt": "求下列不定积分：",
-      "answerText": "\\ln|x| + C",
-      "kind": "antideriv",
-      "correct": {
-        "ok": true,
-        "method": "符号运算",
-        "detail": "d/dx(log(x)) = 1/x，被积函数为 1/x"
-      },
-      "distractors": {
-        "ok": true,
-        "method": "逐项与标准答案比对（符号+数值）",
-        "detail": "全部错误选项均与标准答案不同",
-        "bad": []
-      },
-      "structure": [],
-      "ok": true
-    },
-    {
-      "id": "I-06",
-      "topic": "integral",
-      "topicName": "基本积分公式",
-      "difficulty": 1,
-      "prompt": "求下列不定积分：",
-      "answerText": "e^{x} + C",
-      "kind": "antideriv",
-      "correct": {
-        "ok": true,
-        "method": "符号运算",
-        "detail": "d/dx(exp(x)) = exp(x)，被积函数为 exp(x)"
-      },
-      "distractors": {
-        "ok": true,
-        "method": "逐项与标准答案比对（符号+数值）",
-        "detail": "全部错误选项均与标准答案不同",
-        "bad": []
-      },
-      "structure": [],
-      "ok": true
-    },
-    {
-      "id": "I-07",
-      "topic": "integral",
-      "topicName": "基本积分公式",
-      "difficulty": 1,
-      "prompt": "求下列不定积分：",
-      "answerText": "-\\cos x + C",
-      "kind": "antideriv",
-      "correct": {
-        "ok": true,
-        "method": "符号运算",
-        "detail": "d/dx(-cos(x)) = sin(x)，被积函数为 sin(x)"
       },
       "distractors": {
         "ok": true,
@@ -1204,52 +887,6 @@
         "ok": true,
         "method": "符号运算",
         "detail": "d/dx(x**2 + 5*x) = 2*x + 5，被积函数为 2*x + 5"
-      },
-      "distractors": {
-        "ok": true,
-        "method": "逐项与标准答案比对（符号+数值）",
-        "detail": "全部错误选项均与标准答案不同",
-        "bad": []
-      },
-      "structure": [],
-      "ok": true
-    },
-    {
-      "id": "D-01",
-      "topic": "defint",
-      "topicName": "简单定积分",
-      "difficulty": 1,
-      "prompt": "计算下列定积分：",
-      "answerText": "\\dfrac{1}{2}",
-      "kind": "defint",
-      "correct": {
-        "ok": true,
-        "method": "定积分符号求值",
-        "detail": "∫_[0,1] x dx = 1/2，标准答案声明 1/2",
-        "value": "1/2"
-      },
-      "distractors": {
-        "ok": true,
-        "method": "逐项与标准答案比对（符号+数值）",
-        "detail": "全部错误选项均与标准答案不同",
-        "bad": []
-      },
-      "structure": [],
-      "ok": true
-    },
-    {
-      "id": "D-02",
-      "topic": "defint",
-      "topicName": "简单定积分",
-      "difficulty": 1,
-      "prompt": "计算下列定积分：",
-      "answerText": "\\dfrac{8}{3}",
-      "kind": "defint",
-      "correct": {
-        "ok": true,
-        "method": "定积分符号求值",
-        "detail": "∫_[0,2] x**2 dx = 8/3，标准答案声明 8/3",
-        "value": "8/3"
       },
       "distractors": {
         "ok": true,
@@ -2152,28 +1789,6 @@
       "ok": true
     },
     {
-      "id": "I-19",
-      "topic": "integral",
-      "topicName": "基本积分公式",
-      "difficulty": 1,
-      "prompt": "求下列不定积分：",
-      "answerText": "5x + C",
-      "kind": "antideriv",
-      "correct": {
-        "ok": true,
-        "method": "符号运算",
-        "detail": "d/dx(5*x) = 5，被积函数为 5"
-      },
-      "distractors": {
-        "ok": true,
-        "method": "逐项与标准答案比对（符号+数值）",
-        "detail": "全部错误选项均与标准答案不同",
-        "bad": []
-      },
-      "structure": [],
-      "ok": true
-    },
-    {
       "id": "I-20",
       "topic": "integral",
       "topicName": "基本积分公式",
@@ -2207,29 +1822,6 @@
         "ok": true,
         "method": "符号运算",
         "detail": "d/dx(-exp(-x)) = exp(-x)，被积函数为 exp(-x)"
-      },
-      "distractors": {
-        "ok": true,
-        "method": "逐项与标准答案比对（符号+数值）",
-        "detail": "全部错误选项均与标准答案不同",
-        "bad": []
-      },
-      "structure": [],
-      "ok": true
-    },
-    {
-      "id": "D-13",
-      "topic": "defint",
-      "topicName": "简单定积分",
-      "difficulty": 1,
-      "prompt": "计算下列定积分：",
-      "answerText": "\\dfrac{3}{2}",
-      "kind": "defint",
-      "correct": {
-        "ok": true,
-        "method": "定积分符号求值",
-        "detail": "∫_[1,2] x dx = 3/2，标准答案声明 3/2",
-        "value": "3/2"
       },
       "distractors": {
         "ok": true,
