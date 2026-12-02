@@ -1617,6 +1617,148 @@ addIntegral({
   domain: 'positive',
 });
 
+// ─────────────────────────── 反三角专题（v3.1 加难） ───────────────────────────
+
+// 反三角函数求导（进阶）
+addDeriv({
+  prefix: 'A', topic: 'trig', difficulty: 3,
+  tex: '\\dfrac{d}{dx}\\left(\\\\operatorname{arccot} x\\right)', f: 'acot(x)',
+  correct: { t: '-\\dfrac{1}{1 + x^{2}}', e: '-1/(1 + x**2)' },
+  wrongs: [
+    { t: '\\dfrac{1}{1 + x^{2}}', e: '1/(1 + x**2)' },
+    { t: '-\\dfrac{1}{\\sqrt{1 - x^{2}}}', e: '-1/sqrt(1 - x**2)' },
+    { t: '\\dfrac{1}{1 - x^{2}}', e: '1/(1 - x**2)' },
+  ],
+  expl: '$(\\operatorname{arccot} x)\' = -\\dfrac{1}{1+x^{2}}$。它和 $\\arctan$ 只差一个负号，因为 $\\operatorname{arccot} x = \\dfrac{\\pi}{2} - \\arctan x$。',
+});
+
+addDeriv({
+  prefix: 'A', topic: 'trig', difficulty: 3,
+  tex: '\\dfrac{d}{dx}\\left(\\arcsin\\dfrac{x}{2}\\right)', f: 'asin(x/2)',
+  correct: { t: '\\dfrac{1}{\\sqrt{4 - x^{2}}}', e: '1/sqrt(4 - x**2)' },
+  wrongs: [
+    { t: '\\dfrac{1}{2\\sqrt{4 - x^{2}}}', e: '1/(2*sqrt(4 - x**2))' },
+    { t: '\\dfrac{1}{\\sqrt{1 - x^{2}}}', e: '1/sqrt(1 - x**2)' },
+    { t: '\\dfrac{2}{\\sqrt{4 - x^{2}}}', e: '2/sqrt(4 - x**2)' },
+  ],
+  expl: '链式法则：$u = \\dfrac{x}{2}$，$u\' = \\dfrac{1}{2}$，得 $\\dfrac{1/2}{\\sqrt{1 - x^{2}/4}}$。上下同乘 $2$ 化简为 $\\dfrac{1}{\\sqrt{4 - x^{2}}}$。',
+  domain: 'unit',
+});
+
+addDeriv({
+  prefix: 'A', topic: 'trig', difficulty: 3,
+  tex: '\\dfrac{d}{dx}\\left(\\arctan\\left(x^{2}\\right)\\right)', f: 'atan(x**2)',
+  correct: { t: '\\dfrac{2x}{1 + x^{4}}', e: '2*x/(1 + x**4)' },
+  wrongs: [
+    { t: '\\dfrac{2x}{1 + x^{2}}', e: '2*x/(1 + x**2)' },
+    { t: '\\dfrac{1}{1 + x^{4}}', e: '1/(1 + x**4)' },
+    { t: '\\dfrac{2x}{1 + 2x^{2}}', e: '2*x/(1 + 2*x**2)' },
+  ],
+  expl: '链式法则：$u = x^{2}$，$u\' = 2x$，$(\\arctan u)\' = \\dfrac{u\'}{1 + u^{2}} = \\dfrac{2x}{1 + x^{4}}$。注意 $u^{2} = x^{4}$。',
+});
+
+addDeriv({
+  prefix: 'A', topic: 'trig', difficulty: 3,
+  tex: '\\dfrac{d}{dx}\\left(\\arccos 3x\\right)', f: 'acos(3*x)',
+  correct: { t: '-\\dfrac{3}{\\sqrt{1 - 9x^{2}}}', e: '-3/sqrt(1 - 9*x**2)' },
+  wrongs: [
+    { t: '\\dfrac{3}{\\sqrt{1 - 9x^{2}}}', e: '3/sqrt(1 - 9*x**2)' },
+    { t: '-\\dfrac{5}{\\sqrt{1 - 9x^{2}}}', e: '-1/sqrt(1 - 9*x**2)' },
+    { t: '-\\dfrac{3}{\\sqrt{1 - 3x^{2}}}', e: '-3/sqrt(1 - 3*x**2)' },
+  ],
+  expl: '$u = 3x$，$u\' = 3$，$(\\arccos u)\' = -\\dfrac{u\'}{\\sqrt{1 - u^{2}}} = -\\dfrac{3}{\\sqrt{1 - 9x^{2}}}$。',
+  domain: 'unit',
+});
+
+addDeriv({
+  prefix: 'A', topic: 'trig', difficulty: 3,
+  tex: '\\dfrac{d}{dx}\\left(x\\arcsin x\\right)', f: 'x*asin(x)',
+  correct: { t: '\\arcsin x + \\dfrac{x}{\\sqrt{1 - x^{2}}}', e: 'asin(x) + x/sqrt(1 - x**2)' },
+  wrongs: [
+    { t: '\\arcsin x', e: 'asin(x)' },
+    { t: '\\dfrac{x}{\\sqrt{1 - x^{2}}}', e: 'x/sqrt(1 - x**2)' },
+    { t: '\\arcsin x - \\dfrac{x}{\\sqrt{1 - x^{2}}}', e: 'asin(x) - x/sqrt(1 - x**2)' },
+  ],
+  expl: '乘积法则：$u = x$，$v = \\arcsin x$，得 $1\\cdot\\arcsin x + x\\cdot\\dfrac{1}{\\sqrt{1-x^{2}}}$。',
+  domain: 'unit',
+});
+
+// 反三角函数积分（进阶）
+addIntegral({
+  difficulty: 3,
+  tex: '\\int \\dfrac{1}{\\sqrt{4 - x^{2}}}\\,dx', f: '1/sqrt(4 - x**2)',
+  correct: { t: '\\arcsin\\dfrac{x}{2} + C', e: 'asin(x/2)' },
+  wrongs: [
+    { t: '2\\arcsin\\dfrac{x}{2} + C', e: '2*asin(x/2)' },
+    { t: '\\arcsin 2x + C', e: 'asin(2*x)' },
+    { t: '\\dfrac{1}{2}\\arcsin x + C', e: 'asin(x)/2' },
+  ],
+  expl: '套公式 $\\int\\dfrac{dx}{\\sqrt{a^{2}-x^{2}}} = \\arcsin\\dfrac{x}{a} + C$。这里 $a = 2$，所以是 $\\arcsin\\dfrac{x}{2} + C$。',
+  domain: 'unit',
+});
+
+addIntegral({
+  difficulty: 3,
+  tex: '\\int \\dfrac{3}{1 + x^{2}}\\,dx', f: '3/(1 + x**2)',
+  correct: { t: '3\\arctan x + C', e: '3*atan(x)' },
+  wrongs: [
+    { t: '\\arctan 3x + C', e: 'atan(3*x)' },
+    { t: '\\dfrac{1}{3}\\arctan x + C', e: 'atan(x)/3' },
+    { t: '3\\arcsin x + C', e: '3*asin(x)' },
+  ],
+  expl: '常数可提到积分号外：$3\\int\\dfrac{dx}{1+x^{2}} = 3\\arctan x + C$。不是 $\\arctan 3x$，那个的导数带系数 $3$ 在分母里。',
+});
+
+addIntegral({
+  difficulty: 3,
+  tex: '\\int \\dfrac{1}{1 + 4x^{2}}\\,dx', f: '1/(1 + 4*x**2)',
+  correct: { t: '\\dfrac{1}{2}\\arctan 2x + C', e: 'atan(2*x)/2' },
+  wrongs: [
+    { t: '\\arctan 2x + C', e: 'atan(2*x)' },
+    { t: '2\\arctan 2x + C', e: '2*atan(2*x)' },
+    { t: '\\dfrac{1}{2}\\arctan x + C', e: 'atan(x)/2' },
+  ],
+  expl: '把分母写成 $1 + (2x)^{2}$，令 $u = 2x$，$dx = \\dfrac{du}{2}$，得 $\\dfrac{1}{2}\\arctan 2x + C$。',
+});
+
+addIntegral({
+  difficulty: 3,
+  tex: '\\int \\dfrac{x}{\\sqrt{1 - x^{2}}}\\,dx', f: 'x/sqrt(1 - x**2)',
+  correct: { t: '-\\sqrt{1 - x^{2}} + C', e: '-sqrt(1 - x**2)' },
+  wrongs: [
+    { t: '\\sqrt{1 - x^{2}} + C', e: 'sqrt(1 - x**2)' },
+    { t: '\\arcsin x + C', e: 'asin(x)' },
+    { t: '-\\dfrac{1}{\\sqrt{1 - x^{2}}} + C', e: '-1/sqrt(1 - x**2)' },
+  ],
+  expl: '凑微分：$x\\,dx = -\\dfrac{1}{2}d(1 - x^{2})$，所以原式 $= -\\dfrac{1}{2}\\int (1-x^{2})^{-1/2}\\,d(1-x^{2}) = -\\sqrt{1-x^{2}} + C$。',
+  domain: 'unit',
+});
+
+addIntegral({
+  difficulty: 3,
+  tex: '\\int \\dfrac{e^{x}}{1 + e^{2x}}\\,dx', f: 'exp(x)/(1 + exp(2*x))',
+  correct: { t: '\\arctan\\left(e^{x}\\right) + C', e: 'atan(exp(x))' },
+  wrongs: [
+    { t: '\\ln\\left(1 + e^{2x}\\right) + C', e: 'log(1 + exp(2*x))' },
+    { t: '\\arctan\\left(e^{2x}\\right) + C', e: 'atan(exp(2*x))' },
+    { t: '\\dfrac{1}{2}\\arctan\\left(e^{2x}\\right) + C', e: 'atan(exp(2*x))/2' },
+  ],
+  expl: '令 $u = e^{x}$，$du = e^{x}dx$，则 $1 + e^{2x} = 1 + u^{2}$，原式化为 $\\int\\dfrac{du}{1+u^{2}} = \\arctan u + C$。',
+});
+
+addIntegral({
+  difficulty: 3,
+  tex: '\\int \\dfrac{1}{\\sqrt{1 - 9x^{2}}}\\,dx', f: '1/sqrt(1 - 9*x**2)',
+  correct: { t: '\\dfrac{1}{3}\\arcsin 3x + C', e: 'asin(3*x)/3' },
+  wrongs: [
+    { t: '\\arcsin 3x + C', e: 'asin(3*x)' },
+    { t: '3\\arcsin 3x + C', e: '3*asin(3*x)' },
+    { t: '\\dfrac{1}{3}\\arcsin x + C', e: 'asin(x)/3' },
+  ],
+  expl: '令 $u = 3x$，$dx = \\dfrac{du}{3}$，得 $\\dfrac{1}{3}\\int\\dfrac{du}{\\sqrt{1-u^{2}}} = \\dfrac{1}{3}\\arcsin 3x + C$。',
+  domain: 'unit',
+});
+
 // ─────────────────────────── 汇总 ───────────────────────────
 
 const TOPICS = {

@@ -330,7 +330,11 @@ export default class BattleScene extends Phaser.Scene {
     this.activeSkill = skill;
 
     // 所有技能共用同一题库，题目随机；技能之间靠「效果」区分，不再绑定题型
-    const q = drawQuestion(ALL_TOPICS, GameState.data.level, { bias: skill.topicBias });
+    const q = drawQuestion(ALL_TOPICS, GameState.data.level, {
+      bias: skill.topicBias,
+      preferTopics: skill.topics,
+      preferChance: 0.9,
+    });
     this.currentQuestion = q;
     this.answerResult = null;
     this.answered = null;

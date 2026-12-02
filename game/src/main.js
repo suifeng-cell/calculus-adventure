@@ -70,6 +70,9 @@ if (import.meta.env.DEV) {
   import('./core/questSystem.js').then((m) => {
     window.__QS__ = m.QuestSystem;
   });
+  import('./data/questionBank.js').then((m) => {
+    window.__QB__ = m;
+  });
 }
 
 game.events.once('ready', () => {

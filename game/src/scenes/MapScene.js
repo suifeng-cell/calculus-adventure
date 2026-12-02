@@ -324,6 +324,21 @@ export default class MapScene extends Phaser.Scene {
   update(time, delta) {
     if (this.portalCooldown > 0) this.portalCooldown -= delta;
     if (this.talkCooldown > 0) this.talkCooldown -= delta;
+
+    // 看门狗：任何意外让 busy 卡住（对话/开箱/传送被打断），
+    // 超过 6 秒且没有对话、没有暂停面板，就强制解锁，避免整个地图动不了。
+    if (this.busy && !this.dialogue) {
+      this.busyMs = (this.busyMs || 0) + delta;
+      const panelOpen =
+        this.scene.isActive('Panel') || this.scene.isActive('Shop') || this.scene.isActive('Pause');
+      if (this.busyMs > 6000 && !panelOpen) {
+        console.warn('[Map] busy 卡住，已自动解锁');
+        this.busy = false;
+        this.busyMs = 0;
+      }
+    } else {
+      this.busyMs = 0;
+    }
     if (this.busy || this.dialogue) return;
     const dt = delta / 1000;
 
