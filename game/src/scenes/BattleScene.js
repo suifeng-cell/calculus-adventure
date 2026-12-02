@@ -626,5 +626,3 @@ export default class BattleScene extends Phaser.Scene {
     c.add(btn.container);
   }
 }
-
-const PX_MONSTER = 3;

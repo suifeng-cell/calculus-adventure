@@ -84,6 +84,13 @@ export default class HudScene extends Phaser.Scene {
     c.add(this.dlgName);
     c.add(this.dlgBody);
 
+    // 窗口尺寸变化会重建对话框，这里把当前这句重新填回去，
+    // 否则重建后会出现一个空白对话框
+    if (this.dlg.current) {
+      this.dlgName.setText(this.dlg.current.who);
+      this.dlgBody.setText(this.dlg.current.text);
+    }
+
     const btn = makeButton(this, {
       x: x + w - 60,
       y: y + h - 28,
@@ -104,6 +111,7 @@ export default class HudScene extends Phaser.Scene {
       return;
     }
     const line = this.dlg.lines[this.dlg.idx++];
+    this.dlg.current = line;
     if (this.dlgName) this.dlgName.setText(line.who);
     if (this.dlgBody) this.dlgBody.setText(line.text);
     sfx.ui();

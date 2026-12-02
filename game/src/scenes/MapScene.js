@@ -3,7 +3,7 @@ import { TILE, PX, TEX, tileTextureFor } from '../core/art.js';
 import { isBlockedChar, getArea } from '../data/areas.js';
 import { MONSTERS } from '../data/monsters.js';
 import { GameState } from '../core/state.js';
-import { COLORS, FONT, panel, makeButton, makeBar, toast, textStyle, fitSize } from '../core/ui.js';
+import { COLORS, FONT, toast, fitSize } from '../core/ui.js';
 import { sfx } from '../core/audio.js';
 
 export default class MapScene extends Phaser.Scene {
