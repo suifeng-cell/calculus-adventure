@@ -204,10 +204,10 @@ export default class MapScene extends Phaser.Scene {
       this.npcs.push(npc);
     }
 
-    // 提示 NPC 头顶的小标记
+    // 提示 NPC 头顶的小标记（内容由任务状态决定，见 refreshQuestMarks）
     for (const n of this.npcs) {
       const mark = this.add
-        .text(n.x, n.y - ts - 6, '!', {
+        .text(n.x, n.y - ts - 6, '', {
           fontFamily: FONT,
           fontSize: '16px',
           color: '#f0d585',
@@ -218,8 +218,35 @@ export default class MapScene extends Phaser.Scene {
       this.tweens.add({ targets: mark, y: mark.y - 4, duration: 700, yoyo: true, repeat: -1 });
       n.mark = mark;
     }
+    this.refreshQuestMarks();
 
     this.buildInteractables(ts);
+  }
+
+  /**
+   * NPC 头顶标记完全由任务状态决定：
+   *   未接取 → 「!」   进行中且已达成 → 「?」   进行中未达成 / 已完成 → 不显示
+   *
+   * 之前标记是「建 NPC 时就挂上 !，第一次对话后隐藏」，
+   * 战斗结束地图重建、talked 被重置，感叹号就又冒出来了 —— 那是 bug，不是设计。
+   */
+  refreshQuestMarks() {
+    for (const n of this.npcs || []) {
+      if (!n.mark) continue;
+      const q = questsByGiver(n.id)[0];
+      let sym = '';
+      let color = '#f0d585';
+      if (q) {
+        const st = GameState.questState(q.id);
+        if (st === 'none') {
+          sym = '!';
+        } else if (st === 'active' && QuestSystem.isReady(q.id)) {
+          sym = '?';
+          color = '#8ef0a8';
+        }
+      }
+      n.mark.setText(sym).setColor(color).setVisible(!!sym);
+    }
   }
 
   /** 宝箱与可读对象（v3.1） */
@@ -245,7 +272,7 @@ export default class MapScene extends Phaser.Scene {
       }
       spr.on('pointerup', () => {
         if (this.dialogue || this.busy) return;
-        if (Math.hypot(this.player.x - node.x, this.player.y - node.y) < 96) this.interactWith(node);
+        if (Math.hypot(this.player.x - node.x, this.player.y - node.y) < 112) this.interactWith(node);
         else this.hudToast('离得太远了，走近一点', { size: 14, color: COLORS.textDim, duration: 1200 });
       });
       this.chests.push(node);
@@ -269,7 +296,7 @@ export default class MapScene extends Phaser.Scene {
       }
       spr.on('pointerup', () => {
         if (this.dialogue || this.busy) return;
-        if (Math.hypot(this.player.x - node.x, this.player.y - node.y) < 96) this.interactWith(node);
+        if (Math.hypot(this.player.x - node.x, this.player.y - node.y) < 112) this.interactWith(node);
       });
       this.objects.push(node);
     }
@@ -322,6 +349,18 @@ export default class MapScene extends Phaser.Scene {
   // ─────────────────────────── 每帧 ───────────────────────────
 
   update(time, delta) {
+    // 单帧异常不再让整个游戏停住：Phaser 的主循环一旦抛错就不会再排下一帧，
+    // 玩家看到的就是「画面还在，按什么都没反应」——也就是「卡住」。
+    try {
+      this.step(time, delta);
+    } catch (e) {
+      console.error('[Map] update 异常已捕获，游戏继续运行', e);
+      this.busy = false;
+      this.dialogue = null;
+    }
+  }
+
+  step(time, delta) {
     if (this.portalCooldown > 0) this.portalCooldown -= delta;
     if (this.talkCooldown > 0) this.talkCooldown -= delta;
 
@@ -454,7 +493,6 @@ export default class MapScene extends Phaser.Scene {
         n.inRange = true;
         if (!n.talked && this.talkCooldown <= 0) {
           n.talked = true;
-          if (n.mark) n.mark.setVisible(false);
           this.talkTo(n);
           return;
         }
@@ -495,7 +533,7 @@ export default class MapScene extends Phaser.Scene {
     const px = this.player.x;
     const py = this.player.y;
     let best = null;
-    let bestD = 44;
+    let bestD = 56;
     for (const node of [...(this.chests || []), ...(this.objects || [])]) {
       const d = Math.hypot(px - node.x, py - node.y);
       if (d < bestD) {
@@ -539,7 +577,17 @@ export default class MapScene extends Phaser.Scene {
   // ─────────────────────────── 交互 ───────────────────────────
 
   interactWith(node) {
-    if (this.busy || this.dialogue) return;
+    if (this.dialogue) return;
+    // busy 超过 1.2 秒还没释放，说明上一个动画回调丢了（异常路径），
+    // 这里直接放行，避免「走到宝箱前点不动、按 E 也没反应」。
+    if (this.busy) {
+      if ((this.busyMs || 0) > 1200) {
+        this.busy = false;
+        this.busyMs = 0;
+      } else {
+        return;
+      }
+    }
     if (node.kind === 'chest') this.openChestNode(node);
     else this.readObjectNode(node);
   }
@@ -565,6 +613,7 @@ export default class MapScene extends Phaser.Scene {
     const got = GameState.grantRewards(c.rewards);
     GameState.save();
     QuestSystem.emit('chest', { id: c.id });
+    this.refreshQuestMarks();
 
     this.busy = true;
     this.hudToast(`打开「${c.name}」\n${got.join('　')}`, {
@@ -587,6 +636,7 @@ export default class MapScene extends Phaser.Scene {
       const got = GameState.grantRewards(o.rewards);
       if (o.kind === 'scroll') QuestSystem.emit('item', { id: o.id });
       GameState.save();
+      this.refreshQuestMarks();
       this.hudToast(got.length ? `获得 ${got.join('　')}` : '记下了', {
         size: 15,
         color: COLORS.goodText,
@@ -794,6 +844,8 @@ export default class MapScene extends Phaser.Scene {
       // 对话刚结束：短时间内别被同一个 NPC 再弹一次，避免「关不掉的对话」
       this.talkCooldown = 900;
       if (afterTalk) afterTalk();
+      // 任务状态可能刚变（接取 / 交付），标记要跟着更新
+      this.refreshQuestMarks();
       GameState.save();
     });
   }
