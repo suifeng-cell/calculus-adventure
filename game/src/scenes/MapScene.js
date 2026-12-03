@@ -50,6 +50,12 @@ export default class MapScene extends Phaser.Scene {
   }
 
   create() {
+    // 保险：任何路径下都不允许「通关页」留在地图上盖着。
+    // 之前如果结束画面的按钮没点中、或被异常路径打断，Ending 会一直保持 active，
+    // 之后回到地图仍然被它遮住，看起来就像「又通关了一次」。
+    const game = this.scene.manager;
+    if (game && this.scene.isActive('Ending')) this.scene.stop('Ending');
+    if (game && this.scene.isActive('GameOver')) this.scene.stop('GameOver');
     this.busy = false;
     this.dialogue = null;
     this.touchDir = { x: 0, y: 0 };

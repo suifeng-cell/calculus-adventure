@@ -81,6 +81,14 @@ export default class MenuScene extends Phaser.Scene {
           this.startGame(false);
         },
       },
+      {
+        label:
+          GameState.data.endlessBest > 0
+            ? `无尽模式（最高 ${GameState.data.endlessBest} 层）`
+            : '无尽模式',
+        enabled: true,
+        onClick: () => this.startEndless(),
+      },
       { label: '操作方法', enabled: true, onClick: () => this.showHelp() },
       { label: '关于数学核查', enabled: true, onClick: () => this.showAbout() },
     ];
@@ -140,6 +148,16 @@ export default class MenuScene extends Phaser.Scene {
     const area = GameState.data.area || 'village';
     this.scale.off('resize', this.buildLayout, this);
     this.scene.start('Map', { areaId: GameState.isUnlocked(area) ? area : 'village' });
+  }
+
+  /** 无尽模式：不依赖地图，从第 1 层开始连续战斗 */
+  startEndless() {
+    const d = GameState.data;
+    d.hp = d.maxHp; // 每次挑战满血开始
+    GameState.save();
+    sfx.confirm();
+    this.scale.off('resize', this.buildLayout, this);
+    this.scene.start('Battle', { endless: { floor: 1, hp: d.maxHp } });
   }
 
   closeModal(rebuild = false) {

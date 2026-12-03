@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { MONSTERS } from '../data/monsters.js';
+import { endlessMonsterAt, endlessHeal, BOSS_EVERY } from '../data/endless.js';
 import { SKILLS, SKILL_LIST, skillDamage, skillHeal, skillShield } from '../data/skills.js';
 import { drawQuestion, TOPIC_LABELS, ALL_TOPICS } from '../data/questionBank.js';
 import { GameState } from '../core/state.js';
@@ -17,7 +18,19 @@ export default class BattleScene extends Phaser.Scene {
   init(data) {
     this.areaId = data.areaId;
     this.monsterIndex = data.monsterIndex;
+    // 无尽模式：data.endless = { floor, hp }，不依赖地图与怪物下标
+    this.endless = data.endless || null;
     this.def = MONSTERS[data.monsterId] || MONSTERS.slime;
+    if (this.endless) {
+      const e = endlessMonsterAt(this.endless.floor);
+      this.def = e.def;
+      this.areaId = 'endless';
+      this.monsterIndex = -1;
+      // 层与层之间沿用上一次结束时的生命值
+      if (typeof this.endless.hp === 'number') {
+        GameState.data.hp = Math.max(1, Math.min(GameState.data.maxHp, Math.floor(this.endless.hp)));
+      }
+    }
     this.monster = { def: this.def, hp: this.def.hp, maxHp: this.def.hp };
     this.quizOpen = false;
     this.answered = null;
@@ -553,6 +566,11 @@ export default class BattleScene extends Phaser.Scene {
     this.resultShown = true;
     this.quizOpen = false;
     this.destroyQuiz();
+    // 无尽模式走自己的结算，不碰地图/任务/区域解锁
+    if (this.endless) {
+      this.endlessWin();
+      return;
+    }
     const d = GameState.data;
     const def = this.def;
 
@@ -566,6 +584,10 @@ export default class BattleScene extends Phaser.Scene {
     const levels = GameState.addXp(def.xp);
 
     let unlockedArea = null;
+    // 只有「本次战斗刚刚第一次打赢山脉 Boss」才进通关画面。
+    // 之前用的是持久标记 d.flags.cleared，只要通关过一次，
+    // 之后随便打一只小怪胜利都会再跳一次通关 —— 那是 bug。
+    let justCleared = false;
     if (this.areaId === 'forest') {
       d.quest.forestKills += 1;
       if (d.quest.forestKills >= 4 && !d.unlocked.ruins) {
@@ -582,6 +604,7 @@ export default class BattleScene extends Phaser.Scene {
         }
       }
       if (this.areaId === 'mountains') {
+        if (!d.flags.mountainsCleared) justCleared = true;
         d.flags.mountainsCleared = true;
         d.flags.cleared = true;
       }
@@ -600,7 +623,7 @@ export default class BattleScene extends Phaser.Scene {
         ...(unlockedArea ? [`新区域开启：${unlockedArea}`] : []),
       ],
       onDone: () => {
-        if (d.flags.cleared) {
+        if (justCleared) {
           this.scene.start('Ending');
         } else {
           this.scene.start('Map', { areaId: this.areaId, fromBattle: true });
@@ -611,6 +634,74 @@ export default class BattleScene extends Phaser.Scene {
 
   addGold(n) {
     GameState.addGold(n);
+  }
+
+  // ─────────────────────────── 无尽模式 ───────────────────────────
+
+  /** 通过一层：发奖、回血、记录最高层，然后进入下一层 */
+  endlessWin() {
+    const d = GameState.data;
+    const def = this.def;
+    const floor = this.endless.floor;
+
+    d.stats.kills += 1;
+    d.stats.battles += 1;
+    d.fragments += 1;
+    this.addGold(def.gold);
+    const levels = GameState.addXp(def.xp);
+
+    const heal = endlessHeal(d.maxHp);
+    d.hp = Math.min(d.maxHp, Math.round(d.hp) + heal);
+    if (floor > d.endlessBest) d.endlessBest = floor;
+    GameState.refreshSkillUnlocks();
+    GameState.save();
+
+    sfx.victory();
+    const next = floor + 1;
+    const bossNext = next % BOSS_EVERY === 0;
+    this.showResultPanel({
+      title: `第 ${floor} 层 通过`,
+      tone: 'good',
+      lines: [
+        `${def.name} 已被击败`,
+        `生命 +${heal}（${Math.round(d.hp)} / ${d.maxHp}）`,
+        `经验 +${def.xp}　金币 +${def.gold}　公式残页 +1`,
+        ...(levels.length ? [`等级提升到 Lv.${d.level}，生命上限 +${12 * levels.length}`] : []),
+        `下一层：第 ${next} 层${bossNext ? '　（Boss）' : ''}`,
+      ],
+      onDone: () => {
+        // 用 restart 复用一个场景实例，init 会按新的层数重建怪物
+        this.endless = { floor: next, hp: GameState.data.hp };
+        this.scene.restart({ endless: this.endless });
+      },
+    });
+  }
+
+  /** 无尽模式失败：记录成绩，回主菜单 */
+  endlessLose() {
+    const d = GameState.data;
+    const floor = this.endless.floor;
+    const passed = Math.max(0, floor - 1);
+    if (passed > d.endlessBest) d.endlessBest = passed;
+    d.stats.battles += 1;
+    GameState.save();
+
+    sfx.defeat();
+    this.showResultPanel({
+      title: '挑战结束',
+      tone: 'bad',
+      lines: [
+        `倒在第 ${floor} 层`,
+        `本次通过 ${passed} 层`,
+        `历史最高：第 ${d.endlessBest} 层`,
+        '下次挑战从第 1 层重新开始',
+      ],
+      onDone: () => {
+        GameState.data.hp = GameState.data.maxHp;
+        GameState.save();
+        this.scene.start('Menu');
+      },
+    });
   }
 
   defeat() {
@@ -633,6 +724,10 @@ export default class BattleScene extends Phaser.Scene {
     }
 
     sfx.defeat();
+    if (this.endless) {
+      this.endlessLose();
+      return;
+    }
     GameState.save();
     this.scene.start('GameOver', { areaId: this.areaId });
   }
