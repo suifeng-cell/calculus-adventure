@@ -163,7 +163,13 @@ export default class MapScene extends Phaser.Scene {
     for (const [index, m] of this.area.monsters.entries()) {
       const def = MONSTERS[m.type];
       if (!def) continue;
-      if (def.isBoss && GameState.data.flags.ruinsBossDefeated) continue;
+      // Boss 只在自己所在区域已被击败后才隐藏。
+      // 之前写成「任何 Boss 只要遗迹 Boss 打赢过就跳过」，
+      // 而极限山脉必须先打赢遗迹 Boss 才解锁，导致山脉 Boss 永远不出现、无法通关。
+      if (def.isBoss) {
+        if (this.areaId === 'ruins' && GameState.data.flags.ruinsBossDefeated) continue;
+        if (this.areaId === 'mountains' && GameState.data.flags.mountainsCleared) continue;
+      }
       // 本次进入区域已经打赢的怪不再出现
       if (Runtime.isDefeated(this.areaId, index)) continue;
       const x = m.x * ts + ts / 2;
@@ -314,12 +320,18 @@ export default class MapScene extends Phaser.Scene {
     const cam = this.cameras.main;
     const worldH = this.area.height * this.ts;
     const worldW = this.area.width * this.ts;
-    // 取「横向 15 格」与「纵向铺满整张地图」两者中更大的缩放，
-    // 竖屏时地图比视口矮才不会露出边界外的黑边
+    // 缩放取两者较大值：
+    //   横向 —— 至少能看到 15 格宽
+    //   纵向 —— 让地图高度约为屏高的 1/0.86（留出约 14% 的余量）
+    //
+    // 早先纵向用的是「屏高 / 地图总高」，结果是整张地图高度刚好等于屏幕高度，
+    // 竖屏下上下方向就没有任何可滚动空间，镜头只跟着横向走，看起来很奇怪。
+    // 现在纵向略微放大，上下也会跟随；因为缩放仍大于「屏高/地图高」，
+    // 所以地图边缘不会露出黑边。
     const zoom = Phaser.Math.Clamp(
-      Math.max(this.scale.width / (15 * this.ts), this.scale.height / worldH),
+      Math.max(this.scale.width / (15 * this.ts), this.scale.height / (worldH * 0.86)),
       1,
-      1.9
+      2.1
     );
     cam.setZoom(zoom);
     cam.setBounds(0, 0, worldW, worldH, true, true);
