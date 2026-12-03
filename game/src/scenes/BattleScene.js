@@ -1,6 +1,38 @@
 import Phaser from 'phaser';
 import { MONSTERS } from '../data/monsters.js';
-import { endlessMonsterAt, endlessHeal, BOSS_EVERY } from '../data/endless.js';
+// ── 无尽模式：层数生成（内联在本文件，不额外建文件，避免上传遗漏） ──
+// 规则：每层一只怪，每 5 层一个 Boss；血量每层 +16%、攻击 +10%，
+// Boss 血量再打六折，避免一场要答对十多题；每通过一层回复 30% 生命。
+const ENDLESS_NORMAL = ['slime', 'wolf', 'ghost', 'golem', 'bat', 'wraith'];
+const ENDLESS_BOSS = ['boss', 'stonelord'];
+const BOSS_EVERY = 5;
+const HEAL_PER_FLOOR = 0.3;
+
+function endlessMonsterAt(floor) {
+  const f = Math.max(1, Math.floor(floor || 1));
+  const isBossFloor = f % BOSS_EVERY === 0;
+  const pool = isBossFloor ? ENDLESS_BOSS : ENDLESS_NORMAL;
+  const id = pool[(f - 1) % pool.length];
+  const base = MONSTERS[id];
+  if (!base) return { id: 'slime', def: MONSTERS.slime, isBossFloor: false };
+  const hpMul = 1 + 0.16 * (f - 1);
+  const atkMul = 1 + 0.1 * (f - 1);
+  const bossHpScale = base.isBoss ? 0.6 : 1;
+  const def = {
+    ...base,
+    hp: Math.max(1, Math.round(base.hp * hpMul * bossHpScale)),
+    atk: Math.max(1, Math.round(base.atk * atkMul)),
+    xp: Math.round(base.xp * (1 + 0.12 * (f - 1))),
+    gold: Math.round(base.gold * (1 + 0.12 * (f - 1))),
+    name: `${base.name} · ${f} 层`,
+    isBoss: !!base.isBoss,
+  };
+  return { id, def, isBossFloor };
+}
+
+function endlessHeal(maxHp) {
+  return Math.max(1, Math.round(maxHp * HEAL_PER_FLOOR));
+}
 import { SKILLS, SKILL_LIST, skillDamage, skillHeal, skillShield } from '../data/skills.js';
 import { drawQuestion, TOPIC_LABELS, ALL_TOPICS } from '../data/questionBank.js';
 import { GameState } from '../core/state.js';
