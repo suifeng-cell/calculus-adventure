@@ -54,6 +54,8 @@ function defaults() {
     objects: {},
     // 支线任务（v3.1）：id → { state: 'active'|'done', progress: number }
     quests: {},
+    // 无尽模式：历史最高层数
+    endlessBest: 0,
     totalPlayMs: 0,
   };
 }
@@ -117,6 +119,7 @@ export const GameState = {
     d.xp = Math.max(0, Math.floor(d.xp || 0));
     d.gold = Math.max(0, Math.floor(d.gold || 0));
     d.fragments = Math.max(0, Math.floor(d.fragments || 0));
+    d.endlessBest = Math.max(0, Math.floor(d.endlessBest || 0));
   },
 
   save() {
