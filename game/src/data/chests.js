@@ -68,8 +68,8 @@ export const CHESTS = [
   {
     id: 'chest-mountains-deep',
     area: 'mountains',
-    x: 24,
-    y: 16,
+    x: 23,
+    y: 15,
     name: '深处的研究箱',
     hint: '山脉最深处，极限石像的附近',
     rewards: { charm: 1, gold: 150, xp: 80 },
