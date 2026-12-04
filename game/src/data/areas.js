@@ -133,7 +133,8 @@ function buildVillage() {
     spawn: { x: 3, y: 9 },
     portals: [{ x: W - 2, y: 9, to: 'forest', label: '前往 导数森林' }],
     npcs: [{ x: 9, y: 9, id: 'scholar' }],
-    monsters: [],
+    // 奶娃：四个区域都会出现（新手区这只血少、攻击低）
+    monsters: [{ x: 17, y: 12, type: 'baby' }],
   };
 }
 
@@ -207,6 +208,7 @@ function buildForest() {
     { x: 26, y: 15, type: 'wolf' },
     { x: 15, y: 10, type: 'slime' },
     { x: 22, y: 6, type: 'wolf' },
+    { x: 9, y: 12, type: 'baby' },
   ];
   for (const m of monsters) g.set(m.x, m.y, '.');
 
@@ -277,6 +279,7 @@ function buildRuins() {
     { x: 16, y: 13, type: 'golem' },
     { x: 23, y: 5, type: 'ghost' },
     { x: 12, y: 8, type: 'boss' },
+    { x: 20, y: 12, type: 'baby' },
   ];
   for (const m of monsters) {
     g.set(m.x, m.y, 's');
@@ -354,6 +357,7 @@ function buildMountains() {
     { x: 21, y: 4, type: 'bat' },
     { x: 16, y: 6, type: 'wraith' },
     { x: 23, y: 9, type: 'stonelord' },
+    { x: 11, y: 12, type: 'baby' },
   ];
   for (const m of monsters) {
     for (let dy = -1; dy <= 1; dy++) {
