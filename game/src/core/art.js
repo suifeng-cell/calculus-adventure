@@ -271,6 +271,71 @@ function drawSlime(frame) {
   return p;
 }
 
+/**
+ * 奶娃：照着参考形象画的——黄色梨形身体、没有脖子、头顶两只大绿眼、
+ * 宽嘴、一大片白肚子、棕色手套，一只手举起来打招呼。
+ * 两帧：抬手 / 落手，看起来像在扑腾。
+ */
+function drawBaby(frame) {
+  const p = new Pix(16, 16);
+  const up = frame === 1 ? 0 : 1; // 1 = 抬手那帧
+  const Y = 0xf2cf3c;      // 主体黄
+  const YH = 0xfbe27a;     // 高光
+  const YS = 0xd2ad28;     // 暗部
+  const BELLY = 0xf7efdb;  // 白肚子
+  const EYE = 0x74b83f;    // 眼白偏绿
+  const EYE_D = 0x2f4f1c;  // 瞳孔
+  const GLOVE = 0x6b4a2f;  // 棕色手套
+  const MOUTH = 0x9a7020;
+
+  // 地面影子
+  p.ellipse(8, 15, 4.4, 0.8, 0x2a2f4a);
+
+  // 头：方中带圆，留一行额头在眼睛上方
+  p.rect(5, 3, 6, 1, Y); // 顶上那行
+  p.rect(4, 4, 8, 4, Y); // 脸（含额头）
+  p.rect(5, 8, 6, 1, Y); // 下颌
+
+  // 身体：往下越来越宽（梨形），和头连成一体
+  p.rect(5, 9, 6, 1, Y);
+  p.ellipse(8, 12, 5, 3, Y);
+
+  // 右侧暗部与头顶高光
+  p.rect(11, 10, 1, 3, YS);
+
+  // 白肚子
+  p.ellipse(8, 12.5, 3.2, 2.2, BELLY);
+
+  // 两只大绿眼：贴在额下一格，中间留一格
+  p.rect(5, 5, 2, 2, EYE);
+  p.rect(9, 5, 2, 2, EYE);
+  p.set(5, 5, EYE_D);
+  p.set(9, 5, EYE_D);
+
+  // 宽嘴：眼睛下方一条横线
+  p.rect(6, 8, 4, 1, MOUTH);
+
+  // 举起的左手（棕色手套，连着一小截手臂）
+  if (up) {
+    p.rect(2, 6, 2, 2, Y);
+    p.rect(1, 5, 2, 2, GLOVE);
+  } else {
+    p.rect(2, 9, 2, 2, Y);
+    p.rect(1, 9, 2, 2, GLOVE);
+  }
+
+  // 右手（贴着肚子）
+  p.rect(12, 10, 1, 2, Y);
+  p.set(12, 11, GLOVE);
+
+  // 粗腿
+  p.rect(4, 14, 3, 1, YS);
+  p.rect(9, 14, 3, 1, YS);
+
+  p.outline(C.ink);
+  return p;
+}
+
 function drawWolf(frame) {
   const p = new Pix(16, 16);
   const bob = frame === 1 ? 1 : 0;
@@ -914,6 +979,7 @@ export function createAllTextures(scene) {
     drawBat(f).toTexture(g, `bat_${f}`);
     drawWraith(f).toTexture(g, `wraith_${f}`);
     drawStoneLord(f).toTexture(g, `stonelord_${f}`);
+    drawBaby(f).toTexture(g, `baby_${f}`);
   }
   drawNpc('scholar').toTexture(g, 'npc_scholar');
   drawNpc('traveler').toTexture(g, 'npc_traveler');
